@@ -1,0 +1,26 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Prints one Wayland session per line: name<TAB>command<TAB>desktop name.
+# Skips hidden entries and entries whose TryExec program isn't installed
+# (e.g. "Hyprland (uwsm-managed)" without uwsm). Field codes like %f are
+# dropped from Exec, as the spec allows.
+for f in /usr/share/wayland-sessions/*.desktop; do
+    [ -e "$f" ] || continue
+    line=$(awk -F= '
+        /^\[/                    { main = ($0 == "[Desktop Entry]") }
+        !main                    { next }
+        /^Hidden=true/           { hidden = 1 }
+        /^NoDisplay=true/        { hidden = 1 }
+        /^Name=/ && name == ""   { name = substr($0, 6) }
+        /^Exec=/ && cmd == ""    { cmd = substr($0, 6) }
+        /^TryExec=/              { try = substr($0, 9) }
+        /^DesktopNames=/         { split(substr($0, 14), d, ";"); desk = d[1] }
+        END {
+            gsub(/ ?%[a-zA-Z]/, "", cmd)
+            if (!hidden && name != "" && cmd != "") print try "\t" name "\t" cmd "\t" desk
+        }' "$f")
+    [ -n "$line" ] || continue
+    try=${line%%	*}
+    [ -z "$try" ] || command -v "$try" >/dev/null 2>&1 || continue
+    printf '%s\n' "${line#*	}"
+done

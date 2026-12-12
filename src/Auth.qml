@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The login itself: user/session choice, greetd conversation, remembering.
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Greetd
+
+Singleton {
+    id: root
+
+    property int userIndex: 0
+    property int sessionIndex: 0
+    readonly property var user: Users.list[userIndex] ?? null
+    readonly property var session: Sessions.list[sessionIndex] ?? null
+
+    property string message: ""
+    property bool busy: false
+    // false when run outside greetd (preview from your own session)
+    readonly property bool available: Greetd.available
+
+    signal failed()
+
+    property string _password: ""
+    property string _savedUser: ""
+    property string _savedSession: ""
+
+    function nextUser(step) {
+        if (Users.list.length > 0)
+            userIndex = (userIndex + step + Users.list.length) % Users.list.length;
+    }
+
+    function nextSession(step) {
+        if (Sessions.list.length > 0)
+            sessionIndex = (sessionIndex + step + Sessions.list.length) % Sessions.list.length;
+    }
+
+    function login(password) {
+        if (busy || !user || !session)
+            return;
+        if (!available) {
+            message = "Preview: greetd isn't running";
+            return;
+        }
+        busy = true;
+        message = "";
+        _password = password;
+        Greetd.createSession(user.login);
+    }
+
+    function _fail(text) {
+        busy = false;
+        _password = "";
+        message = text;
+        failed();
+    }
+
+    function _launch() {
+        state.setText(user.login + "\t" + session.name + "\n");
+        // Same hand-over as other greeters: the Exec line split into
+        // arguments, plus the session type. greetd runs it through the
+        // user's login shell profile itself.
+        const cmd = session.exec.split(/\s+/).filter(a => a.length > 0);
+        Greetd.launch(cmd, ["XDG_SESSION_TYPE=wayland"]);
+    }
+
+    Connections {
+        target: Greetd
+
+        function onAuthMessage(message, error, responseRequired, echoResponse) {
+            if (responseRequired) {
+                if (root._password === "") {
+                    // a second prompt (e.g. password expired): not handled here
+                    Greetd.cancelSession();
+                    root._fail(message);
+                    return;
+                }
+                Greetd.respond(root._password);
+                root._password = "";
+            } else if (error) {
+                root.message = message;
+            }
+        }
+
+        function onAuthFailure(message) {
+            root._fail("Wrong password");
+        }
+
+        function onReadyToLaunch() {
+            root._launch();
+        }
+
+        function onError(error) {
+            Greetd.cancelSession();
+            root._fail(error);
+        }
+    }
+
+    // last user + session: "login<TAB>session name"
+    FileView {
+        id: state
+        path: Config.stateFile
+        blockLoading: true
+        printErrors: false
+    }
+
+    function _restore() {
+        const ui = Users.list.findIndex(u => u.login === _savedUser);
+        if (ui >= 0) userIndex = ui;
+        const si = Sessions.list.findIndex(s => s.name === _savedSession);
+        if (si >= 0) sessionIndex = si;
+    }
+
+    Component.onCompleted: {
+        const p = (state.text() || "").trim().split("\t");
+        _savedUser = p[0] ?? "";
+        _savedSession = p[1] ?? "";
+        _restore();
+    }
+
+    Connections {
+        target: Users
+        function onListChanged() { root._restore(); }
+    }
+
+    Connections {
+        target: Sessions
+        function onListChanged() { root._restore(); }
+    }
+}

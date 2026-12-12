@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Prints one human user per line: login<TAB>display name.
+# Human = UID 1000-59999 with a real login shell.
+awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {
+    split($5, g, ",")
+    print $1 "\t" (g[1] != "" ? g[1] : $1)
+}' /etc/passwd

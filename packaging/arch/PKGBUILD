@@ -1,0 +1,26 @@
+# Maintainer: Dimitris Gerasimou
+pkgname=qsgreet-git
+_pkgname=qsgreet
+pkgver=r1.0000000
+pkgrel=1
+pkgdesc="A greetd greeter built with Quickshell, running in Hyprland"
+arch=(any)
+url="https://github.com/dimgerasimou/qsgreet"
+license=(GPL-3.0-or-later)
+depends=(greetd hyprland quickshell ttf-nerd-fonts-symbols)
+makedepends=(git)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+backup=(etc/qsgreet/config.json etc/qsgreet/hyprland.lua)
+source=("$_pkgname::git+$url.git")
+sha256sums=(SKIP)
+
+pkgver() {
+    cd "$_pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+    cd "$_pkgname"
+    make DESTDIR="$pkgdir" PREFIX=/usr install
+}

@@ -1,0 +1,21 @@
+{
+  "wallpaper": "/usr/share/backgrounds/qsgreet.jpg",
+  "dim": 0.3,
+  "blur": 64,
+  "radius": 18,
+  "font": "sans-serif",
+  "iconFont": "Symbols Nerd Font",
+  "timeFormat": "HH:mm",
+  "dateFormat": "dddd d MMMM",
+  "colors": {
+    "background": "#11111b",
+    "surface": "#1e1e2e",
+    "field": "#313244",
+    "hover": "#45475a",
+    "muted": "#6c7086",
+    "subtext": "#a6adc8",
+    "text": "#cdd6f4",
+    "accent": "#89b4fa",
+    "error": "#f38ba8"
+  }
+}

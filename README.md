@@ -1,0 +1,104 @@
+# qsgreet
+
+A lightweight login screen for [greetd](https://sr.ht/~kennylevinsen/greetd/), written in
+QML with [Quickshell](https://quickshell.org) and running inside a minimal
+[Hyprland](https://hypr.land).
+
+<!-- ![qsgreet](assets/screenshot.png) -->
+
+`qsgreet` works like you would expect of a simple greeter. It's lightweight, reads sessions
+from `/usr/share/wayland-sessions` and works with `greetd`'s PAM stack so keyrings and
+friends works as usual.
+
+Most importantly `Hyprland` does the monitor setup, so multi-GPU laptops with multiple
+monitors **just work**. Each monitor shows the clock and wallpaper, and the biggest one
+shows the login form.
+
+There is a single config file, where wallpaper, blur, fonts, clock format and colours live,
+in `/etc/qsgreet/config.json`, and applies edits live.
+
+## Keys
+
+| Key | Action |
+|---|---|
+| Enter | log in |
+| Esc | clear the password |
+| Up / Down | previous / next user |
+| Tab / Shift+Tab | next / previous session |
+
+## Install
+
+### Arch Linux
+
+```sh
+cd packaging/arch
+makepkg -si
+```
+
+### Anywhere else
+
+Needs `greetd`, `Hyprland 0.55+ (Lua config)`, `Quickshell` and a Nerd Font
+symbols font (`Symbols Nerd Font`). Then run:
+
+```sh
+sudo make install
+```
+
+## Set up `greetd`
+
+```ini
+# /etc/greetd/config.toml
+[terminal]
+vt = 1
+
+[default_session]
+command = "start-hyprland -- --config /etc/qsgreet/hyprland.lua"
+user = "greeter"
+```
+
+Then disable your current display manager and `systemctl enable greetd`.
+
+`/etc/qsgreet/hyprland.lua` is the compositor the greeter runs in: put your
+monitor layout there (same syntax as your own Hyprland config). On
+multi-GPU laptops, set `AQ_DRM_DEVICES` there so the greeter renders on the
+integrated GPU.
+
+## Configure
+
+`/etc/qsgreet/config.json`. Every key is optional.
+
+| Key | Default | |
+|---|---|---|
+| `wallpaper` | `""` | path to an image readable by the `greeter` user; empty = plain colour |
+| `dim` | `0.3` | darken the wallpaper, 0 to 1 |
+| `blur` | `64` | blur strength behind the form |
+| `radius` | `18` | corner radius of the form |
+| `font` | `"sans-serif"` | any fontconfig name |
+| `iconFont` | `"Symbols Nerd Font"` | font for the icons |
+| `timeFormat` | `"HH:mm"` | [Qt date/time format](https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method) |
+| `dateFormat` | `"dddd d MMMM"` | |
+| `colors` | Catppuccin Mocha | `background`, `surface`, `field`, `hover`, `muted`, `subtext`, `text`, `accent`, `error` |
+
+The greeter runs as the `greeter` user, which usually can't read your home
+folder: keep the wallpaper and fonts in system locations
+(`/usr/share/backgrounds`, `/usr/share/fonts`).
+
+## Try it without logging out
+
+```sh
+make preview
+```
+
+Runs the greeter in your current Hyprland session with `config/config.json`.
+Logging in is disabled outside greetd; Esc on an empty password field quits.
+
+## Troubleshooting
+
+- `journalctl -b -u greetd` shows logins and session starts.
+- If the screen goes black and the greeter comes back, the session started
+  and died. Log in on another TTY first (so `/run/user/$UID` survives), fail
+  the login, then read `/run/user/$UID/hypr/*/hyprland.log`.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE).
