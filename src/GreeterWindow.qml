@@ -27,22 +27,31 @@ PanelWindow {
         anchors.fill: parent
 
         // Everything fades in together once the background is ready, so the
-        // form never shows up before the wallpaper. If the background takes
-        // too long (or fails), show anyway.
-        opacity: background.ready || fallback.triggered ? 1 : 0
+        // form never shows up before the wallpaper. Once shown it stays
+        // shown; if the background takes too long (or fails), show anyway.
+        property bool revealed: false
+        opacity: revealed ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
+        Connections {
+            target: background
+            function onReadyChanged() {
+                if (background.ready) content.revealed = true;
+            }
+        }
+
         Timer {
-            id: fallback
-            property bool triggered: false
             interval: 1500
-            running: true
-            onTriggered: triggered = true
+            running: !content.revealed
+            onTriggered: content.revealed = true
         }
 
         Background {
             id: background
             anchors.fill: parent
+            pixelWidth: Math.round(win.modelData.width * win.modelData.devicePixelRatio)
+            pixelHeight: Math.round(win.modelData.height * win.modelData.devicePixelRatio)
+            Component.onCompleted: if (ready) content.revealed = true
         }
 
         Rectangle {

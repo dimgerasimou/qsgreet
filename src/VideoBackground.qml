@@ -7,6 +7,8 @@ import QtQuick
 import QtMultimedia
 
 Video {
+    property int pixelWidth
+    property int pixelHeight
     readonly property bool ready: playbackState === MediaPlayer.PlayingState
 
     anchors.fill: parent

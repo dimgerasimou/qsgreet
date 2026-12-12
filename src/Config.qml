@@ -19,6 +19,7 @@ Singleton {
 
     readonly property string layout: json.layout
     readonly property string primary: json.primary
+    readonly property bool quietSession: json.quietSession
     readonly property string wallpaper: json.wallpaper
     readonly property real dim: json.dim
     readonly property int blurMax: json.blur
@@ -52,6 +53,10 @@ Singleton {
             // ("ULTRAGEAR"). Empty = the biggest monitor. Gets the keyboard
             // and the cursor.
             property string primary: ""
+
+            // Send the session's console output to /dev/null, so it doesn't
+            // flash on the screen between the greeter and the desktop.
+            property bool quietSession: true
 
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.

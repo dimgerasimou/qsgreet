@@ -4,6 +4,8 @@
 import QtQuick
 
 AnimatedImage {
+    property int pixelWidth
+    property int pixelHeight
     readonly property bool ready: status === Image.Ready || status === Image.Error
 
     anchors.fill: parent

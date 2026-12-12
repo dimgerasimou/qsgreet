@@ -3,5 +3,5 @@
 vt = 1
 
 [default_session]
-command = "start-hyprland -- --config /etc/qsgreet/hyprland.lua"
+command = "start-hyprland -- --config /etc/qsgreet/hyprland.lua >/dev/null 2>&1"
 user = "greeter"

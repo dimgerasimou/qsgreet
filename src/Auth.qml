@@ -61,10 +61,15 @@ Singleton {
 
     function _launch() {
         state.setText(user.login + "\t" + session.name + "\n");
-        // Same hand-over as other greeters: the Exec line split into
-        // arguments, plus the session type. greetd runs it through the
-        // user's login shell profile itself.
+        // greetd joins these words with spaces and runs
+        // `sh -c "exec <words>"` (after sourcing /etc/profile), so pass the
+        // Exec line's words as they are: wrapping them in another
+        // `sh -c "..."` loses the quoting and the session exits at once.
         const cmd = session.exec.split(/\s+/).filter(a => a.length > 0);
+        // keep the session's console output off the screen (Hyprland
+        // writes its own log anyway)
+        if (Config.quietSession)
+            cmd.push(">/dev/null", "2>&1");
         Greetd.launch(cmd, ["XDG_SESSION_TYPE=wayland"]);
     }
 

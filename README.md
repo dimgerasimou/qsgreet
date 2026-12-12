@@ -56,7 +56,7 @@ sudo make install
 vt = 1
 
 [default_session]
-command = "start-hyprland -- --config /etc/qsgreet/hyprland.lua"
+command = "start-hyprland -- --config /etc/qsgreet/hyprland.lua >/dev/null 2>&1"
 user = "greeter"
 ```
 
@@ -75,6 +75,7 @@ integrated GPU.
 |---|---|---|
 | `layout` | `"main"` | `"main"`: form on the primary monitor only. `"mirror"`: form on every monitor (typing still goes to the primary) |
 | `primary` | `""` | output name (`"DP-1"`) or part of the monitor model (`"ULTRAGEAR"`); empty = the biggest monitor. Gets the keyboard and the cursor |
+| `quietSession` | `true` | send the session's console output to `/dev/null` so it doesn't flash on screen |
 | `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user; empty = plain colour. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |
@@ -97,6 +98,13 @@ make preview
 
 Runs the greeter in your current Hyprland session with `config/config.json`.
 Logging in is disabled outside greetd; Esc on an empty password field quits.
+
+## A clean boot
+
+The greeter and the session no longer print to the console, but the kernel and
+systemd still do. For a boot without text, add these kernel parameters:
+`quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=auto vt.global_cursor_default=0`
+(the last one hides the blinking console cursor).
 
 ## Troubleshooting
 
