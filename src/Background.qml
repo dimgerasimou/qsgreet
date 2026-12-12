@@ -14,14 +14,22 @@ Item {
     required property int pixelHeight
 
     readonly property string path: Config.wallpaper
-    readonly property string kind:
-        path === "" ? "none"
-      : /\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(path) ? "video"
-      : /\.(gif|webp)$/i.test(path) ? "animated"
-      : "image"
+    readonly property string kind: kindOf(path)
 
-    // true once there is something to show (or nothing will come)
-    readonly property bool ready: kind === "none"
+    // Worked out from the path directly, not read from `kind`: when the
+    // path changes, onPathChanged can run before the `kind` binding has
+    // updated, and would still see the old kind.
+    function kindOf(p) {
+        return p === "" ? "none"
+             : /\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(p) ? "video"
+             : /\.(gif|webp)$/i.test(p) ? "animated"
+             : "image";
+    }
+
+    // true once there is something to show (or nothing will come). An
+    // empty path only counts once the config is read: before that it is
+    // just the default, and the real wallpaper may still be on its way.
+    readonly property bool ready: (kind === "none" && Config.loaded)
         || loader.status === Loader.Error
         || (loader.item?.ready ?? false)
 
@@ -35,7 +43,7 @@ Item {
             video: "VideoBackground.qml",
             animated: "AnimatedBackground.qml",
             image: "ImageBackground.qml",
-        })[kind];
+        })[kindOf(path)];
         if (file)
             loader.setSource(file, { pixelWidth: pixelWidth, pixelHeight: pixelHeight });
         else

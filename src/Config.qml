@@ -17,6 +17,10 @@ Singleton {
     // tmpfiles rule, writable by the greeter user). Not configurable.
     readonly property string stateFile: "/var/cache/qsgreet/state"
 
+    // True once the file has been read (or found missing). Until then every
+    // value below is a default, e.g. an empty wallpaper.
+    property bool loaded: false
+
     readonly property string layout: json.layout
     readonly property string primary: json.primary
     readonly property bool quietSession: json.quietSession
@@ -42,6 +46,8 @@ Singleton {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
+        onLoaded: root.loaded = true
+        onLoadFailed: root.loaded = true
 
         JsonAdapter {
             id: json
