@@ -4,7 +4,7 @@
 import QtQuick
 
 AnimatedImage {
-    readonly property bool ready: status !== Image.Loading
+    readonly property bool ready: status === Image.Ready || status === Image.Error
 
     anchors.fill: parent
     source: "file://" + Config.wallpaper
