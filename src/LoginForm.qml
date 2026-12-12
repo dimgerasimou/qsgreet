@@ -13,6 +13,9 @@ FocusScope {
 
     // the wallpaper item to blur behind the card
     required property Item backdrop
+    // only the form on the primary monitor takes keys; in the mirror
+    // layout the others show the same state
+    property bool interactive: true
 
     width: 400
     height: column.implicitHeight + 56
@@ -74,7 +77,6 @@ FocusScope {
     Connections {
         target: Auth
         function onFailed() {
-            password.text = "";
             shakeAnim.restart();
         }
     }
@@ -138,7 +140,7 @@ FocusScope {
             color: Config.colors.field
             border.width: 2
             border.color: Auth.busy ? Config.colors.muted
-                        : password.activeFocus ? Config.colors.accent
+                        : form.interactive ? Config.colors.accent
                         : "transparent"
 
             Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -151,20 +153,23 @@ FocusScope {
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
-                readOnly: Auth.busy
-                focus: true
+                readOnly: Auth.busy || !form.interactive
+                focus: form.interactive
+                cursorVisible: form.interactive && activeFocus
+                text: Auth.input
+                onTextEdited: Auth.input = text
                 color: Config.colors.text
                 selectionColor: Config.colors.accent
                 font.family: Config.font
                 font.pixelSize: 18
                 clip: true
 
-                onAccepted: Auth.login(text)
+                onAccepted: Auth.login(Auth.input)
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Escape) {
-                        if (!Auth.available && text === "") Qt.quit();  // leave the preview
-                        text = "";
+                        if (!Auth.available && Auth.input === "") Qt.quit();  // leave the preview
+                        Auth.input = "";
                     } else if (event.key === Qt.Key_Up) {
                         Auth.nextUser(-1);
                     } else if (event.key === Qt.Key_Down) {
@@ -182,7 +187,7 @@ FocusScope {
                 Text {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
-                    visible: password.text === ""
+                    visible: Auth.input === ""
                     text: Auth.busy ? "Logging in…" : "Password"
                     color: Config.colors.muted
                     font: password.font

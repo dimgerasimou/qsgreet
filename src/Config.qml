@@ -17,6 +17,8 @@ Singleton {
     // tmpfiles rule, writable by the greeter user). Not configurable.
     readonly property string stateFile: "/var/cache/qsgreet/state"
 
+    readonly property string layout: json.layout
+    readonly property string primary: json.primary
     readonly property string wallpaper: json.wallpaper
     readonly property real dim: json.dim
     readonly property int blurMax: json.blur
@@ -43,8 +45,16 @@ Singleton {
         JsonAdapter {
             id: json
 
-            // Background picture; must be readable by the greeter user.
-            // Empty = plain background colour.
+            // "main": login form on the primary monitor only, clock on the
+            // others. "mirror": the form on every monitor.
+            property string layout: "main"
+            // Primary monitor: an output name ("DP-1") or part of its model
+            // ("ULTRAGEAR"). Empty = the biggest monitor. Gets the keyboard
+            // and the cursor.
+            property string primary: ""
+
+            // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
+            // must be readable by the greeter user. Empty = plain colour.
             property string wallpaper: ""
             property real dim: 0.3          // 0 = none, 1 = black
             property int blur: 64           // blur strength behind the form

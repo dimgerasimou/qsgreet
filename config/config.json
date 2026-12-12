@@ -1,4 +1,6 @@
 {
+  "layout": "main",
+  "primary": "",
   "wallpaper": "/usr/share/backgrounds/qsgreet.jpg",
   "dim": 0.3,
   "blur": 64,

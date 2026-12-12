@@ -1,14 +1,16 @@
 # Maintainer: Dimitris Gerasimou
 pkgname=qsgreet-git
 _pkgname=qsgreet
-pkgver=r1.0000000
+pkgver=r1.8d523cb
 pkgrel=1
 pkgdesc="A greetd greeter built with Quickshell, running in Hyprland"
 arch=(any)
 url="https://github.com/dimgerasimou/qsgreet"
 license=(GPL-3.0-or-later)
 depends=(greetd hyprland quickshell ttf-nerd-fonts-symbols)
+optdepends=('qt6-multimedia-ffmpeg: video backgrounds')
 makedepends=(git)
+options=(!debug)
 provides=("$_pkgname")
 conflicts=("$_pkgname")
 backup=(etc/qsgreet/config.json etc/qsgreet/hyprland.lua)

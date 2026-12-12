@@ -15,6 +15,8 @@ Singleton {
     readonly property var user: Users.list[userIndex] ?? null
     readonly property var session: Sessions.list[sessionIndex] ?? null
 
+    // the typed password, shared by every form (mirror layout)
+    property string input: ""
     property string message: ""
     property bool busy: false
     // false when run outside greetd (preview from your own session)
@@ -52,6 +54,7 @@ Singleton {
     function _fail(text) {
         busy = false;
         _password = "";
+        input = "";
         message = text;
         failed();
     }

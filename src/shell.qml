@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // qsgreet: a greetd greeter built with Quickshell.
 // One full-screen surface per monitor, each at its native resolution. The
-// biggest monitor gets the login form and the keyboard; the others show the
-// wallpaper and the clock.
+// primary monitor (see "primary" in the config) takes the keyboard and the
+// cursor; it shows the login form, or every monitor does with
+// "layout": "mirror".
 
 import QtQuick
 import Quickshell
@@ -10,16 +11,33 @@ import Quickshell
 ShellRoot {
     id: root
 
-    // the monitor with the most (logical) pixels
     readonly property var mainScreen: {
-        let best = null;
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++) {
-            const s = screens[i];
-            if (!best || s.width * s.height > best.width * best.height)
-                best = s;
+        const screens = [];
+        for (let i = 0; i < Quickshell.screens.length; i++)
+            screens.push(Quickshell.screens[i]);
+        if (screens.length === 0)
+            return null;
+
+        // "primary": an output name (DP-1) or part of the monitor's model
+        const want = Config.primary.toLowerCase();
+        if (want !== "") {
+            const match = screens.find(s => s.name.toLowerCase() === want)
+                       ?? screens.find(s => (s.model ?? "").toLowerCase().includes(want));
+            if (match)
+                return match;
         }
-        return best;
+
+        // otherwise the biggest monitor (logical pixels); ties: first one
+        return screens.reduce((best, s) => s.width * s.height > best.width * best.height ? s : best);
+    }
+
+    // Put the cursor on the primary monitor, also when it shows up late
+    // (e.g. a monitor on a second GPU). Skipped in the preview so your own
+    // session's cursor isn't moved around.
+    onMainScreenChanged: {
+        if (mainScreen && Auth.available)
+            Quickshell.execDetached(["hyprctl", "dispatch",
+                `hl.dsp.focus({ monitor = "${mainScreen.name}" })`]);
     }
 
     Variants {

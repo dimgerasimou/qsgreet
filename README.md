@@ -11,8 +11,12 @@ from `/usr/share/wayland-sessions` and works with `greetd`'s PAM stack so keyrin
 friends works as usual.
 
 Most importantly `Hyprland` does the monitor setup, so multi-GPU laptops with multiple
-monitors **just work**. Each monitor shows the clock and wallpaper, and the biggest one
-shows the login form.
+monitors **just work**. Each monitor shows the clock and wallpaper, and the primary one
+(the biggest, or the one you name) shows the login form and gets the keyboard and the
+cursor. With `"layout": "mirror"` every monitor shows the form.
+
+Wallpapers can be still images, animated GIF/WebP or looping videos (mp4, webm, mkv),
+and everything fades in together once the wallpaper is ready.
 
 There is a single config file, where wallpaper, blur, fonts, clock format and colours live,
 in `/etc/qsgreet/config.json`, and applies edits live.
@@ -69,7 +73,9 @@ integrated GPU.
 
 | Key | Default | |
 |---|---|---|
-| `wallpaper` | `""` | path to an image readable by the `greeter` user; empty = plain colour |
+| `layout` | `"main"` | `"main"`: form on the primary monitor only. `"mirror"`: form on every monitor (typing still goes to the primary) |
+| `primary` | `""` | output name (`"DP-1"`) or part of the monitor model (`"ULTRAGEAR"`); empty = the biggest monitor. Gets the keyboard and the cursor |
+| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user; empty = plain colour. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |
 | `radius` | `18` | corner radius of the form |

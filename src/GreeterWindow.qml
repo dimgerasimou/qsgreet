@@ -9,8 +9,9 @@ PanelWindow {
     id: win
 
     required property var modelData
-    // the main monitor shows the form and takes the keyboard
+    // the primary monitor takes the keyboard (and shows the form)
     property bool main: false
+    readonly property bool showForm: main || Config.layout === "mirror"
 
     screen: modelData
     anchors { top: true; bottom: true; left: true; right: true }
@@ -25,16 +26,23 @@ PanelWindow {
         id: content
         anchors.fill: parent
 
-        // Decoded once at the screen's size and drawn by the GPU: no
-        // per-frame scaling, so it stays cheap while the greeter is up.
-        Image {
-            id: wallpaper
+        // Everything fades in together once the background is ready, so the
+        // form never shows up before the wallpaper. If the background takes
+        // too long (or fails), show anyway.
+        opacity: background.ready || fallback.triggered ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+        Timer {
+            id: fallback
+            property bool triggered: false
+            interval: 1500
+            running: true
+            onTriggered: triggered = true
+        }
+
+        Background {
+            id: background
             anchors.fill: parent
-            source: Config.wallpaper !== "" ? "file://" + Config.wallpaper : ""
-            sourceSize.width: win.width
-            sourceSize.height: win.height
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
         }
 
         Rectangle {
@@ -44,24 +52,23 @@ PanelWindow {
         }
 
         Clock {
-            id: clock
             anchors.horizontalCenter: parent.horizontalCenter
-            y: win.main ? parent.height * 0.16 : (parent.height - height) / 2
+            y: win.showForm ? parent.height * 0.16 : (parent.height - height) / 2
             scale: Math.max(0.6, win.height / 1080)
             transformOrigin: Item.Top
         }
 
         LoginForm {
-            id: form
-            visible: win.main
+            visible: win.showForm
             focus: win.main
-            backdrop: wallpaper
+            interactive: win.main
+            backdrop: background
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height * 0.52
         }
 
         PowerButtons {
-            visible: win.main
+            visible: win.showForm
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 32

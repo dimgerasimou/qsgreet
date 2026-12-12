@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Animated GIF / WebP wallpaper.
+
+import QtQuick
+
+AnimatedImage {
+    readonly property bool ready: status !== Image.Loading
+
+    anchors.fill: parent
+    source: "file://" + Config.wallpaper
+    fillMode: Image.PreserveAspectCrop
+    asynchronous: true
+    cache: false
+    playing: true
+}
