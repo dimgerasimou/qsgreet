@@ -12,8 +12,17 @@ Singleton {
     // [{ login, name, icon }]; icon is a file path or ""
     property var list: []
 
+    // QSGREET_DEMO=1: a made-up user instead of the real ones, for
+    // screenshots of the preview
+    readonly property bool demo: !!Quickshell.env("QSGREET_DEMO")
+
+    Component.onCompleted: {
+        if (demo)
+            list = [{ login: "alex", name: "Alex Doe", icon: "" }];
+    }
+
     Process {
-        running: true
+        running: !root.demo
         command: ["sh", Quickshell.shellDir + "/scripts/users"]
         stdout: StdioCollector {
             onStreamFinished: {

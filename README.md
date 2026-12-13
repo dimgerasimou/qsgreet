@@ -116,6 +116,9 @@ make preview
 Runs the greeter in your current Hyprland session with `config/config.json`.
 Logging in is disabled outside greetd; Esc on an empty password field quits.
 
+For screenshots, `QSGREET_DEMO=1 make preview` shows a made-up user and
+hostname instead of yours.
+
 ## A clean boot
 
 The greeter and the session no longer print to the console, but the kernel and

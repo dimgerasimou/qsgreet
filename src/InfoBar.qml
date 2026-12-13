@@ -18,7 +18,8 @@ Row {
         id: hostnameFile
         path: "/etc/hostname"
         printErrors: false
-        onLoaded: root.hostname = text().trim()
+        // QSGREET_DEMO=1 (see Users.qml) shows a made-up name
+        onLoaded: root.hostname = Users.demo ? "archlinux" : text().trim()
     }
 
     // ---- battery (sysfs has no change events, so poll) ----
