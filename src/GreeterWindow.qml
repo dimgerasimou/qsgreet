@@ -16,7 +16,10 @@ PanelWindow {
     screen: modelData
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
-    color: Config.colors.background
+    // Black, like the compositor behind it (misc.background_color in
+    // hyprland.lua): the greeter fades in from black and out to black, so
+    // there is no flash of another colour on the way in or out.
+    color: "black"
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "qsgreet"
@@ -29,7 +32,7 @@ PanelWindow {
         // Everything fades in together once the background is ready, so the
         // form never shows up before the wallpaper. Once shown it stays
         // shown; if the background takes too long (or fails), show anyway.
-        // After a successful login it fades back out to the window colour.
+        // After a successful login it fades back out to black.
         property bool revealed: false
         opacity: revealed && !Auth.leaving ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
@@ -45,6 +48,21 @@ PanelWindow {
             interval: 1500
             running: !content.revealed
             onTriggered: content.revealed = true
+        }
+
+        // The compositor starts with the cursor hidden (cursor.invisible in
+        // hyprland.lua), so it doesn't sit on a half-ready screen. Show it
+        // once there is something to point at. Not in the preview.
+        onRevealedChanged: {
+            if (revealed && Auth.available)
+                Quickshell.execDetached(["hyprctl", "eval",
+                    "hl.config({ cursor = { invisible = false } })"]);
+        }
+
+        // the theme colour, for a plain background (no wallpaper/gradient)
+        Rectangle {
+            anchors.fill: parent
+            color: Config.colors.background
         }
 
         Background {

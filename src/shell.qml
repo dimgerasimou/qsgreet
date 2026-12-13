@@ -44,6 +44,17 @@ ShellRoot {
     // Turn the monitors off after "idleTimeout" seconds without input, and
     // back on at the first key or mouse move. The typed password is cleared
     // too. Off in the preview, where it would blank your own session.
+    // Hide the cursor again while fading out after a successful login, so
+    // it isn't left on the black screen until the compositor exits.
+    Connections {
+        target: Auth
+        function onLeavingChanged() {
+            if (Auth.leaving && Auth.available)
+                Quickshell.execDetached(["hyprctl", "eval",
+                    "hl.config({ cursor = { invisible = true } })"]);
+        }
+    }
+
     IdleMonitor {
         enabled: Auth.available && Config.idleTimeout > 0
         timeout: Config.idleTimeout
