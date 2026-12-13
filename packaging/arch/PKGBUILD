@@ -1,4 +1,4 @@
-# Maintainer: Dimitris Gerasimou
+# Maintainer: Dimitris Gerasimou <gerasimou.dev at posteo dot net>
 pkgname=qsgreet-git
 _pkgname=qsgreet
 pkgver=r6.ed5cd69
@@ -11,7 +11,7 @@ depends=(greetd hyprland quickshell ttf-nerd-fonts-symbols)
 optdepends=('qt6-multimedia-ffmpeg: video backgrounds')
 makedepends=(git qt6-shadertools)
 options=(!debug)
-provides=("$_pkgname")
+provides=("$_pkgname=$pkgver")
 conflicts=("$_pkgname")
 backup=(etc/qsgreet/config.json etc/qsgreet/hyprland.lua)
 source=("$_pkgname::git+$url.git")
@@ -19,7 +19,10 @@ sha256sums=(SKIP)
 
 pkgver() {
     cd "$_pkgname"
-    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    ( set -o pipefail
+      git describe --long --abbrev=7 2>/dev/null | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+      printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    )
 }
 
 build() {
