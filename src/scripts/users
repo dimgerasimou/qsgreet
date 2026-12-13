@@ -1,17 +1,25 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Prints one human user per line: login<TAB>display name<TAB>picture.
-# Human = UID 1000-59999 with a real login shell.
+# Users come from NSS (`getent passwd`), so systemd-homed and network
+# accounts are included, not just /etc/passwd. Human = a real login shell
+# and a UID inside the system's UID_MIN..UID_MAX (/etc/login.defs) or
+# systemd-homed's own range, 60001..60513.
 # Picture = AccountsService's Icon= line when the greeter can read it (the
 # users/ folder is often root-only), else /var/lib/AccountsService/icons/LOGIN,
 # else empty (the form shows the initial instead).
 as=/var/lib/AccountsService
 tab=$(printf '\t')
 
-awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {
-    split($5, g, ",")
-    print $1 "\t" (g[1] != "" ? g[1] : $1)
-}' /etc/passwd |
+min=$(awk '$1 == "UID_MIN" { print $2 }' /etc/login.defs 2>/dev/null)
+max=$(awk '$1 == "UID_MAX" { print $2 }' /etc/login.defs 2>/dev/null)
+
+getent passwd | awk -F: -v min="${min:-1000}" -v max="${max:-60000}" '
+    (($3 >= min && $3 <= max) || ($3 >= 60001 && $3 <= 60513)) \
+        && $7 !~ /(nologin|false)$/ && !seen[$1]++ {
+        split($5, g, ",")
+        print $1 "\t" (g[1] != "" ? g[1] : $1)
+    }' |
 while IFS="$tab" read -r login name; do
     icon=$(sed -n 's/^Icon=//p' "$as/users/$login" 2>/dev/null | head -n 1)
     [ -f "$icon" ] && [ -r "$icon" ] || icon="$as/icons/$login"
