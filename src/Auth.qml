@@ -19,6 +19,9 @@ Singleton {
     property string input: ""
     property string message: ""
     property bool busy: false
+    // true from a successful login until the session starts: the windows
+    // fade out meanwhile, so the handoff isn't a hard cut to black
+    property bool leaving: false
     // false when run outside greetd (preview from your own session)
     readonly property bool available: Greetd.available
 
@@ -96,13 +99,21 @@ Singleton {
         }
 
         function onReadyToLaunch() {
-            root._launch();
+            root.leaving = true;
+            launchDelay.start();
         }
 
         function onError(error) {
             Greetd.cancelSession();
             root._fail(error);
         }
+    }
+
+    // a little longer than the windows' fade (GreeterWindow, 250 ms)
+    Timer {
+        id: launchDelay
+        interval: 300
+        onTriggered: root._launch()
     }
 
     // last user + session: "login<TAB>session name"

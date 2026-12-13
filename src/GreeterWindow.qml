@@ -29,8 +29,9 @@ PanelWindow {
         // Everything fades in together once the background is ready, so the
         // form never shows up before the wallpaper. Once shown it stays
         // shown; if the background takes too long (or fails), show anyway.
+        // After a successful login it fades back out to the window colour.
         property bool revealed: false
-        opacity: revealed ? 1 : 0
+        opacity: revealed && !Auth.leaving ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
         Connections {
