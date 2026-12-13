@@ -17,9 +17,18 @@ Singleton {
     // tmpfiles rule, writable by the greeter user). Not configurable.
     readonly property string stateFile: "/var/cache/qsgreet/state"
 
-    // True once the file has been read (or found missing). Until then every
-    // value below is a default, e.g. an empty wallpaper.
-    property bool loaded: false
+    // True once the config and the theme have been read (or found missing).
+    // Until then every value below is a default, e.g. an empty wallpaper.
+    readonly property bool loaded: _configLoaded && (_themeLoaded || themePath === "")
+    property bool _configLoaded: false
+    property bool _themeLoaded: false
+
+    // Theme overlay (see "theme" below): the look keys it sets win over the
+    // config, so another tool can restyle the greeter without touching /etc.
+    readonly property string themePath: json.theme
+    readonly property string themeDir: themePath.substring(0, themePath.lastIndexOf("/"))
+    property var theme: ({})
+    readonly property bool _themeWallpaper: "wallpaper" in theme || "wallpapers" in theme
 
     readonly property string layout: json.layout
     readonly property string primary: json.primary
@@ -29,19 +38,34 @@ Singleton {
     readonly property bool showBattery: json.showBattery
     readonly property string avatar: json.avatar
     readonly property bool allowEmptyPassword: json.allowEmptyPassword
-    readonly property string wallpaper: json.wallpaper
-    readonly property var wallpapers: json.wallpapers
-    readonly property string wallpaperFill: json.wallpaperFill
-    readonly property real wallpaperBlur: json.wallpaperBlur
-    readonly property bool gradient: json.gradient
-    readonly property real dim: json.dim
-    readonly property int blurMax: json.blur
-    readonly property int radius: json.radius
-    readonly property string font: json.font
-    readonly property string iconFont: json.iconFont
+    readonly property string wallpaper: theme.wallpaper ?? json.wallpaper
+    // a theme with its own wallpaper replaces the config's per-monitor ones
+    readonly property var wallpapers: _themeWallpaper ? (theme.wallpapers ?? {}) : json.wallpapers
+    readonly property string wallpaperFill: theme.wallpaperFill ?? json.wallpaperFill
+    readonly property real wallpaperBlur: theme.wallpaperBlur ?? json.wallpaperBlur
+    readonly property bool gradient: theme.gradient ?? json.gradient
+    readonly property real dim: theme.dim ?? json.dim
+    readonly property int blurMax: theme.blur ?? json.blur
+    readonly property int radius: theme.radius ?? json.radius
+    readonly property string font: theme.font ?? json.font
+    readonly property string iconFont: theme.iconFont ?? json.iconFont
     readonly property string timeFormat: json.timeFormat
     readonly property string dateFormat: json.dateFormat
-    readonly property var colors: json.colors
+    readonly property var colors: {
+        const c = json.colors;
+        const t = theme.colors ?? {};
+        return {
+            background: t.background ?? c.background,
+            surface: t.surface ?? c.surface,
+            field: t.field ?? c.field,
+            hover: t.hover ?? c.hover,
+            muted: t.muted ?? c.muted,
+            subtext: t.subtext ?? c.subtext,
+            text: t.text ?? c.text,
+            accent: t.accent ?? c.accent,
+            error: t.error ?? c.error
+        };
+    }
 
     // The wallpaper for one monitor: its entry in "wallpapers" (by output
     // name, e.g. "DP-1", or part of the model, e.g. "ULTRAGEAR"), else
@@ -65,6 +89,73 @@ Singleton {
         return path ? "file://" + path.split("/").map(encodeURIComponent).join("/") : "";
     }
 
+    // Read theme.json, keeping only the look keys with sane values, so a
+    // broken or hostile theme can't do more than restyle the greeter.
+    function parseTheme(text) {
+        let t;
+        try {
+            t = JSON.parse(text);
+        } catch (e) {
+            console.warn(`qsgreet: ignoring ${themePath}: ${e}`);
+            return {};
+        }
+        if (typeof t !== "object" || t === null || Array.isArray(t))
+            return {};
+
+        const out = {};
+        const isColor = v => typeof v === "string" && /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(v);
+        const num = (k, min, max) => {
+            if (typeof t[k] === "number" && isFinite(t[k]))
+                out[k] = Math.min(max, Math.max(min, t[k]));
+        };
+
+        if (typeof t.colors === "object" && t.colors !== null) {
+            out.colors = {};
+            for (const k of ["background", "surface", "field", "hover", "muted", "subtext", "text", "accent", "error"])
+                if (isColor(t.colors[k]))
+                    out.colors[k] = t.colors[k];
+        }
+        for (const k of ["font", "iconFont"])
+            if (typeof t[k] === "string" && t[k] !== "")
+                out[k] = t[k];
+        if (["crop", "fit", "stretch"].includes(t.wallpaperFill))
+            out.wallpaperFill = t.wallpaperFill;
+        if (typeof t.gradient === "boolean")
+            out.gradient = t.gradient;
+        num("dim", 0, 1);
+        num("wallpaperBlur", 0, 1);
+        num("blur", 0, 128);
+        num("radius", 0, 64);
+
+        const wall = themeFile(t.wallpaper);
+        if (wall !== null)
+            out.wallpaper = wall;
+        if (typeof t.wallpapers === "object" && t.wallpapers !== null) {
+            out.wallpapers = {};
+            for (const k in t.wallpapers) {
+                const p = themeFile(t.wallpapers[k]);
+                if (p !== null)
+                    out.wallpapers[k] = p;
+            }
+        }
+        return out;
+    }
+
+    // A wallpaper named in the theme: a plain file name inside the theme
+    // folder (no paths, so it can't point elsewhere), and an image or GIF,
+    // not a video. "" = no wallpaper. null = rejected.
+    function themeFile(name) {
+        if (name === "")
+            return "";
+        if (typeof name !== "string" || name.includes("/") || name.startsWith(".")
+                || !/\.(png|jpe?g|webp|gif|bmp)$/i.test(name)) {
+            if (name !== undefined)
+                console.warn(`qsgreet: ignoring theme wallpaper ${JSON.stringify(name)}`);
+            return null;
+        }
+        return themeDir + "/" + name;
+    }
+
     // colour from the config (a string like "#89b4fa") with a new alpha
     function alpha(c, a) {
         const q = Qt.darker(c, 1.0);
@@ -77,8 +168,8 @@ Singleton {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: root.loaded = true
-        onLoadFailed: root.loaded = true
+        onLoaded: root._configLoaded = true
+        onLoadFailed: root._configLoaded = true
 
         JsonAdapter {
             id: json
@@ -130,6 +221,11 @@ Singleton {
             property string timeFormat: "HH:mm"         // Qt date/time format
             property string dateFormat: "dddd d MMMM"
 
+            // Theme overlay written by another tool (e.g. a theme switcher):
+            // its colours, fonts, wallpaper and other look keys win over
+            // this file. "" = off. See the README for the format.
+            property string theme: "/var/lib/qsgreet/theme/theme.json"
+
             // Catppuccin Mocha, blue accent
             property JsonObject colors: JsonObject {
                 property string background: "#11111b"   // behind / dimming the wallpaper
@@ -142,6 +238,22 @@ Singleton {
                 property string accent: "#89b4fa"
                 property string error: "#f38ba8"
             }
+        }
+    }
+
+    FileView {
+        path: root.themePath
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            root.theme = root.parseTheme(text());
+            root._themeLoaded = true;
+        }
+        onLoadFailed: {
+            root.theme = ({});
+            root._themeLoaded = true;
         }
     }
 }

@@ -104,10 +104,59 @@ over what's new.
 | `timeFormat` | `"HH:mm"` | [Qt date/time format](https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method) |
 | `dateFormat` | `"dddd d MMMM"` | |
 | `colors` | Catppuccin Mocha | `background`, `surface`, `field`, `hover`, `muted`, `subtext`, `text`, `accent`, `error` |
+| `theme` | `"/var/lib/qsgreet/theme/theme.json"` | theme overlay written by another tool, see [Theming](#theming); `""` = off |
 
 The greeter runs as the `greeter` user, which usually can't read your home
 folder: keep the wallpaper and fonts in system locations
 (`/usr/share/backgrounds`, `/usr/share/fonts`).
+
+## Theming
+
+Theme switchers can restyle the greeter without root, through an overlay
+file that the greeter watches next to its own config:
+
+```
+/var/lib/qsgreet/theme/theme.json
+/var/lib/qsgreet/theme/wallpaper.jpg
+```
+
+Members of the `qsgreet` group can write that folder (the package creates
+both). Add yourself and log in again:
+
+```sh
+sudo usermod -aG qsgreet $USER
+```
+
+`theme.json` takes the look keys of `config.json`, and any key it sets wins
+over the config. Everything is optional:
+
+```json
+{
+  "colors": { "accent": "#89b4fa", "surface": "#1e1e2e" },
+  "wallpaper": "wallpaper.jpg",
+  "wallpapers": { "DP-1": "wide.png" },
+  "wallpaperFill": "crop",
+  "wallpaperBlur": 0,
+  "gradient": true,
+  "dim": 0.3,
+  "blur": 64,
+  "radius": 18,
+  "font": "Inter",
+  "iconFont": "Symbols Nerd Font"
+}
+```
+
+- Wallpapers are plain file names inside the theme folder (copy them there,
+since the greeter can't read your home). Images and GIF/WebP only, no videos.
+- A theme that sets `wallpaper` or `wallpapers` replaces the config's
+per-monitor wallpapers.
+- Colours are `#RRGGBB` or `#AARRGGBB`. Bad values are skipped, so the
+config's value stays.
+- Write files atomically (to a temporary name, then `mv`), so the greeter
+never reads half a file.
+
+Anyone in the group can change what every user sees before logging in, so
+only add people you'd trust with that.
 
 ## User pictures
 

@@ -4,6 +4,8 @@
 PREFIX  ?= /usr
 DESTDIR ?=
 
+SYSUSERS := $(DESTDIR)$(PREFIX)/lib/sysusers.d/qsgreet.conf
+
 # Qt's shader compiler (qt6-shadertools)
 QSB     ?= /usr/lib/qt6/bin/qsb
 
@@ -32,6 +34,8 @@ install: all
 	@install -Dm644 -t $(SHARE) src/*.qml
 	@install -Dm644 -t $(SHARE)/shaders $(SHADERS)
 	@install -Dm755 -t $(SHARE)/scripts src/scripts/*
+	@install -Dm644 config/sysusers.conf $(SYSUSERS)
+	@[ -n "$(DESTDIR)" ] || systemd-sysusers $(SYSUSERS)
 	@install -Dm644 config/tmpfiles.conf $(TMPFILE)
 	@install -Dm644 -t $(DOC) README.md config/greetd.toml config/config.json config/hyprland.lua
 	@install -Dm644 LICENSE $(LICDIR)/LICENSE
@@ -48,7 +52,7 @@ install: all
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
-	@rm -rf $(SHARE) $(TMPFILE) $(DOC) $(LICDIR)
+	@rm -rf $(SHARE) $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS)
 
 # Run it inside your own Hyprland session with the repo's config. Without
 # greetd, logging in is disabled; Esc on an empty password field quits.

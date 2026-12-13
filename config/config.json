@@ -19,6 +19,7 @@
   "iconFont": "Symbols Nerd Font",
   "timeFormat": "HH:mm",
   "dateFormat": "dddd d MMMM",
+  "theme": "/var/lib/qsgreet/theme/theme.json",
   "colors": {
     "background": "#11111b",
     "surface": "#1e1e2e",
