@@ -81,7 +81,7 @@ integrated GPU.
 | `showHostname` | `true` | show the machine's name in the bottom-left corner |
 | `showBattery` | `true` | show the battery next to it (only on machines with one) |
 | `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password), `0` = never |
-| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
+| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia (`qt6-multimedia`) |
 | `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |
