@@ -1,7 +1,7 @@
 # Maintainer: Dimitris Gerasimou <gerasimou.dev at posteo dot net>
 pkgname=qsgreet-git
 _pkgname=qsgreet
-pkgver=r16.4de964d
+pkgver=r17.45437ae
 pkgrel=1
 pkgdesc="A greetd greeter built with Quickshell, running in Hyprland"
 arch=(any)

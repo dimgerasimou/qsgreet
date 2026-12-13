@@ -33,8 +33,7 @@ in `/etc/qsgreet/config.json`, and applies edits live.
 ### Arch Linux
 
 ```sh
-cd packaging/arch
-makepkg -si
+paru -S qsgreet-git   # or: yay -S qsgreet-git
 ```
 
 ### Anywhere else
