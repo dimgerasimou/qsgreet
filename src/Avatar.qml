@@ -59,7 +59,7 @@ Item {
         id: face
         anchors.fill: parent
         visible: false
-        source: root.user?.icon ? "file://" + root.user.icon : ""
+        source: Config.fileUrl(root.user?.icon ?? "")
         sourceSize.width: root.size * 2
         sourceSize.height: root.size * 2
         fillMode: Image.PreserveAspectCrop

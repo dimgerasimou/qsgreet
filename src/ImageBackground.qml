@@ -14,7 +14,7 @@ Image {
     anchors.fill: parent
     sourceSize.width: pixelWidth
     sourceSize.height: pixelHeight
-    source: "file://" + Config.wallpaper
+    source: Config.fileUrl(Config.wallpaper)
     fillMode: Image.PreserveAspectCrop
     asynchronous: true
     cache: false

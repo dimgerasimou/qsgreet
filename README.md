@@ -24,7 +24,7 @@ in `/etc/qsgreet/config.json`, and applies edits live.
 | Key | Action |
 |---|---|
 | Enter | log in |
-| Esc | clear the password |
+| Esc | close the session list, else clear the password |
 | Up / Down | previous / next user |
 | Tab / Shift+Tab | next / previous session |
 

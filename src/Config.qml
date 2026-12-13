@@ -40,6 +40,12 @@ Singleton {
     readonly property string dateFormat: json.dateFormat
     readonly property var colors: json.colors
 
+    // a file path as a URL for Image/Video sources, with characters like
+    // "#", "%" or spaces escaped ("file://" + path breaks on those)
+    function fileUrl(path) {
+        return path ? "file://" + path.split("/").map(encodeURIComponent).join("/") : "";
+    }
+
     // colour from the config (a string like "#89b4fa") with a new alpha
     function alpha(c, a) {
         const q = Qt.darker(c, 1.0);

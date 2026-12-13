@@ -12,7 +12,7 @@ Video {
     readonly property bool ready: playbackState === MediaPlayer.PlayingState
 
     anchors.fill: parent
-    source: "file://" + Config.wallpaper
+    source: Config.fileUrl(Config.wallpaper)
     fillMode: VideoOutput.PreserveAspectCrop
     autoPlay: true
     loops: MediaPlayer.Infinite

@@ -41,20 +41,21 @@ ShellRoot {
                 `hl.dsp.focus({ monitor = "${mainScreen.name}" })`]);
     }
 
-    // Turn the monitors off after "idleTimeout" seconds without input, and
-    // back on at the first key or mouse move. The typed password is cleared
-    // too. Off in the preview, where it would blank your own session.
-    // Hide the cursor again while fading out after a successful login, so
-    // it isn't left on the black screen until the compositor exits.
+    // Hide the cursor while fading out after a successful login, so it isn't
+    // left on the black screen until the compositor exits (and show it
+    // again if the session then fails to start).
     Connections {
         target: Auth
         function onLeavingChanged() {
-            if (Auth.leaving && Auth.available)
+            if (Auth.available)
                 Quickshell.execDetached(["hyprctl", "eval",
-                    "hl.config({ cursor = { invisible = true } })"]);
+                    `hl.config({ cursor = { invisible = ${Auth.leaving} } })`]);
         }
     }
 
+    // Turn the monitors off after "idleTimeout" seconds without input, and
+    // back on at the first key or mouse move. The typed password is cleared
+    // too. Off in the preview, where it would blank your own session.
     IdleMonitor {
         enabled: Auth.available && Config.idleTimeout > 0
         timeout: Config.idleTimeout

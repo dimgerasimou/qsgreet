@@ -61,6 +61,9 @@ Singleton {
     }
 
     function _fail(text) {
+        // also after a failed launch (e.g. a broken session command): bring
+        // the greeter back instead of leaving it faded out
+        leaving = false;
         busy = false;
         _password = "";
         input = "";

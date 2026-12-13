@@ -9,7 +9,7 @@ AnimatedImage {
     readonly property bool ready: status === Image.Ready || status === Image.Error
 
     anchors.fill: parent
-    source: "file://" + Config.wallpaper
+    source: Config.fileUrl(Config.wallpaper)
     fillMode: Image.PreserveAspectCrop
     asynchronous: true
     cache: false
