@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Prints the first battery as: percent<TAB>status (e.g. "83	Discharging").
+# Prints nothing on machines without a battery.
+for b in /sys/class/power_supply/BAT*; do
+    [ -r "$b/capacity" ] || continue
+    printf '%s\t%s\n' "$(cat "$b/capacity")" "$(cat "$b/status" 2>/dev/null)"
+    exit 0
+done

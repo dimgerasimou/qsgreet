@@ -3,6 +3,8 @@
   "primary": "",
   "quietSession": true,
   "idleTimeout": 300,
+  "showHostname": true,
+  "showBattery": true,
   "wallpaper": "/usr/share/backgrounds/qsgreet.jpg",
   "dim": 0.3,
   "blur": 64,

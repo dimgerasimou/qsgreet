@@ -77,7 +77,15 @@ PanelWindow {
             y: parent.height * 0.52
         }
 
+        InfoBar {
+            visible: win.showForm
+            anchors.left: parent.left
+            anchors.leftMargin: 32
+            anchors.verticalCenter: power.verticalCenter
+        }
+
         PowerButtons {
+            id: power
             visible: win.showForm
             anchors.right: parent.right
             anchors.bottom: parent.bottom

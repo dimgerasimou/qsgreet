@@ -25,6 +25,8 @@ Singleton {
     readonly property string primary: json.primary
     readonly property bool quietSession: json.quietSession
     readonly property int idleTimeout: json.idleTimeout
+    readonly property bool showHostname: json.showHostname
+    readonly property bool showBattery: json.showBattery
     readonly property string wallpaper: json.wallpaper
     readonly property real dim: json.dim
     readonly property int blurMax: json.blur
@@ -66,6 +68,9 @@ Singleton {
             property bool quietSession: true
             // Seconds without input before the monitors turn off; 0 = never.
             property int idleTimeout: 300
+            // bottom-left corner: machine name, battery (laptops only)
+            property bool showHostname: true
+            property bool showBattery: true
 
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.
