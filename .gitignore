@@ -4,3 +4,6 @@ packaging/arch/pkg/
 packaging/arch/qsgreet/
 packaging/arch/*.pkg.tar.*
 packaging/arch/*.log
+
+# compiled shaders (make)
+src/shaders/*.qsb

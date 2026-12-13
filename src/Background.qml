@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wallpaper: a still image, an animated GIF/WebP or a looping video,
-// picked by the file extension. Each kind lives in its own file and is
-// loaded only when used, so video support (QtMultimedia) is optional.
+// picked by the file extension; with no wallpaper, the theme gradient (if
+// "gradient" is on) or nothing (the window's plain colour). Each kind lives
+// in its own file and is loaded only when used, so video support
+// (QtMultimedia) is optional.
 
 import QtQuick
 
@@ -15,12 +17,14 @@ Item {
 
     readonly property string path: Config.wallpaper
     readonly property string kind: kindOf(path)
+    // what to load; reloads whenever it changes
+    readonly property string key: kindOf(path) + ":" + path
 
-    // Worked out from the path directly, not read from `kind`: when the
-    // path changes, onPathChanged can run before the `kind` binding has
-    // updated, and would still see the old kind.
+    // Worked out from the path directly, not read from `kind`, so load()
+    // never sees a stale value. Nothing is picked for an empty path until
+    // the config is read: the real wallpaper may still be on its way.
     function kindOf(p) {
-        return p === "" ? "none"
+        return p === "" ? (Config.loaded && Config.gradient ? "gradient" : "none")
              : /\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(p) ? "video"
              : /\.(gif|webp)$/i.test(p) ? "animated"
              : "image";
@@ -43,6 +47,7 @@ Item {
             video: "VideoBackground.qml",
             animated: "AnimatedBackground.qml",
             image: "ImageBackground.qml",
+            gradient: "GradientBackground.qml",
         })[kindOf(path)];
         if (file)
             loader.setSource(file, { pixelWidth: pixelWidth, pixelHeight: pixelHeight });
@@ -50,6 +55,6 @@ Item {
             loader.source = "";
     }
 
-    onPathChanged: load()
+    onKeyChanged: load()
     Component.onCompleted: load()
 }

@@ -7,10 +7,20 @@ TMPFILE = $(DESTDIR)$(PREFIX)/lib/tmpfiles.d/qsgreet.conf
 DOC     = $(DESTDIR)$(PREFIX)/share/doc/qsgreet
 LICDIR  = $(DESTDIR)$(PREFIX)/share/licenses/qsgreet
 
-.PHONY: install uninstall preview
+# Qt's shader compiler (qt6-shadertools)
+QSB     ?= /usr/lib/qt6/bin/qsb
+SHADERS  = $(patsubst %.frag,%.frag.qsb,$(wildcard src/shaders/*.frag))
 
-install:
+.PHONY: all install uninstall preview clean
+
+all: $(SHADERS)
+
+%.frag.qsb: %.frag
+	$(QSB) --qt6 -o $@ $<
+
+install: all
 	install -Dm644 -t $(SHARE) src/*.qml
+	install -Dm644 -t $(SHARE)/shaders $(SHADERS)
 	install -Dm755 -t $(SHARE)/scripts src/scripts/*
 	install -Dm644 config/tmpfiles.conf $(TMPFILE)
 	install -Dm644 -t $(DOC) README.md config/greetd.toml config/config.json config/hyprland.lua
@@ -30,5 +40,8 @@ uninstall:
 
 # Run it inside your own Hyprland session with the repo's config. Without
 # greetd, logging in is disabled; Esc on an empty password field quits.
-preview:
+preview: all
 	QSGREET_CONFIG=$(CURDIR)/config/config.json quickshell -p src
+
+clean:
+	rm -f $(SHADERS)

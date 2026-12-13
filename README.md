@@ -42,11 +42,15 @@ makepkg -si
 ### Anywhere else
 
 Needs `greetd`, `Hyprland 0.55+ (Lua config)`, `Quickshell` and a Nerd Font
-symbols font (`Symbols Nerd Font`). Then run:
+symbols font (`Symbols Nerd Font`), plus Qt's shader compiler (`qsb`, from
+`qt6-shadertools` or your distro's equivalent) to build. Then run:
 
 ```sh
+make
 sudo make install
 ```
+
+If `qsb` lives somewhere else, pass it: `make QSB=/path/to/qsb`.
 
 ## Set up `greetd`
 
@@ -79,7 +83,8 @@ integrated GPU.
 | `showHostname` | `true` | show the machine's name in the bottom-left corner |
 | `showBattery` | `true` | show the battery next to it (only on machines with one) |
 | `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password); `0` = never |
-| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user; empty = plain colour. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
+| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user; empty = see `gradient`. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
+| `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |
 | `radius` | `18` | corner radius of the form |

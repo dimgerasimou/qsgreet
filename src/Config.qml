@@ -28,6 +28,7 @@ Singleton {
     readonly property bool showHostname: json.showHostname
     readonly property bool showBattery: json.showBattery
     readonly property string wallpaper: json.wallpaper
+    readonly property bool gradient: json.gradient
     readonly property real dim: json.dim
     readonly property int blurMax: json.blur
     readonly property int radius: json.radius
@@ -75,6 +76,9 @@ Singleton {
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.
             property string wallpaper: ""
+            // with no wallpaper: a gradient from the colours below (true)
+            // or the plain background colour (false)
+            property bool gradient: true
             property real dim: 0.3          // 0 = none, 1 = black
             property int blur: 64           // blur strength behind the form
             property int radius: 18         // corner radius of the form
