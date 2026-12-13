@@ -4,21 +4,19 @@ A lightweight login screen for [greetd](https://sr.ht/~kennylevinsen/greetd/), w
 QML with [Quickshell](https://quickshell.org) and running inside a minimal
 [Hyprland](https://hypr.land).
 
-<!-- ![qsgreet](assets/screenshot.png) -->
+![qsgreet](assets/screenshot.png)
 
-`qsgreet` works like you would expect of a simple greeter. It's lightweight, reads sessions
+- `qsgreet` works like you would expect of a simple greeter. It's lightweight, reads sessions
 from `/usr/share/wayland-sessions` and works with `greetd`'s PAM stack so keyrings and
 friends works as usual.
 
-Most importantly `Hyprland` does the monitor setup, so multi-GPU laptops with multiple
-monitors **just work**. Each monitor shows the clock and wallpaper, and the primary one
-(the biggest, or the one you name) shows the login form and gets the keyboard and the
-cursor. With `"layout": "mirror"` every monitor shows the form.
+- Most importantly `Hyprland` does the monitor setup, so multi-GPU laptops with multiple
+monitors **just work**.
 
-Wallpapers can be still images, animated GIF/WebP or looping videos (mp4, webm, mkv),
+- Wallpapers can be still images, animated GIF/WebP or looping videos (mp4, webm, mkv),
 and everything fades in together once the wallpaper is ready.
 
-There is a single config file, where wallpaper, blur, fonts, clock format and colours live,
+- There is a single config file, where wallpaper, blur, fonts, clock format and colours live,
 in `/etc/qsgreet/config.json`, and applies edits live.
 
 ## Keys
@@ -82,8 +80,8 @@ integrated GPU.
 | `quietSession` | `true` | send the session's console output to `/dev/null` so it doesn't flash on screen |
 | `showHostname` | `true` | show the machine's name in the bottom-left corner |
 | `showBattery` | `true` | show the battery next to it (only on machines with one) |
-| `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password); `0` = never |
-| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user; empty = see `gradient`. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
+| `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password), `0` = never |
+| `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
 | `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |
@@ -102,8 +100,7 @@ folder: keep the wallpaper and fonts in system locations
 
 Each user's picture comes from AccountsService, like in most other greeters:
 the `Icon=` line of `/var/lib/AccountsService/users/LOGIN` when the greeter
-can read it, else `/var/lib/AccountsService/icons/LOGIN`. Users without a
-picture get their initial on an accent-coloured circle. `~/.face` is not
+can read it, else `/var/lib/AccountsService/icons/LOGIN`. `~/.face` is not
 used, since the greeter can't read your home folder.
 
 To set one without running the AccountsService daemon:
@@ -119,24 +116,10 @@ make preview
 ```
 
 Runs the greeter in your current Hyprland session with `config/config.json`.
-Logging in is disabled outside greetd; Esc on an empty password field quits.
+Logging in is disabled outside greetd. Esc on an empty password field quits.
 
 For screenshots, `QSGREET_DEMO=1 make preview` shows a made-up user and
 hostname instead of yours.
-
-## A clean boot
-
-The greeter and the session no longer print to the console, but the kernel and
-systemd still do. For a boot without text, add these kernel parameters:
-`quiet loglevel=3 rd.udev.log_level=3 systemd.show_status=auto vt.global_cursor_default=0`
-(the last one hides the blinking console cursor).
-
-## Troubleshooting
-
-- `journalctl -b -u greetd` shows logins and session starts.
-- If the screen goes black and the greeter comes back, the session started
-  and died. Log in on another TTY first (so `/run/user/$UID` survives), fail
-  the login, then read `/run/user/$UID/hypr/*/hyprland.log`.
 
 ## License
 
