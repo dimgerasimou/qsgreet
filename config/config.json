@@ -6,6 +6,7 @@
   "showHostname": true,
   "showBattery": true,
   "avatar": "initial",
+  "allowEmptyPassword": false,
   "wallpaper": "",
   "gradient": true,
   "dim": 0.3,

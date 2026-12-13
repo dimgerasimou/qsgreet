@@ -28,6 +28,7 @@ Singleton {
     readonly property bool showHostname: json.showHostname
     readonly property bool showBattery: json.showBattery
     readonly property string avatar: json.avatar
+    readonly property bool allowEmptyPassword: json.allowEmptyPassword
     readonly property string wallpaper: json.wallpaper
     readonly property bool gradient: json.gradient
     readonly property real dim: json.dim
@@ -76,6 +77,10 @@ Singleton {
             // users without a picture: "initial" (first letter on an accent
             // circle) or "icon" (an outline person)
             property string avatar: "initial"
+            // Let Enter log in with an empty password (for users without
+            // one). Off by default: a stray Enter would count as a failed
+            // attempt, and faillock locks the account after a few.
+            property bool allowEmptyPassword: false
 
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.

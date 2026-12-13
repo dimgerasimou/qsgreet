@@ -80,6 +80,7 @@ integrated GPU.
 | `showHostname` | `true` | show the machine's name in the bottom-left corner |
 | `showBattery` | `true` | show the battery next to it (only on machines with one) |
 | `avatar` | `"initial"` | users without a picture: `"initial"` (first letter on an accent circle) or `"icon"` (an outline person) |
+| `allowEmptyPassword` | `false` | let Enter log in with an empty password, for users without one (off, because a stray Enter counts as a failed attempt for faillock) |
 | `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password), `0` = never |
 | `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia (`qt6-multimedia`) |
 | `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |

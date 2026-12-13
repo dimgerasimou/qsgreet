@@ -31,6 +31,7 @@ Singleton {
     signal failed()
 
     property string _password: ""
+    property bool _answered: false     // the password prompt was answered
     property string _savedUser: ""
     // each user's last session: { login: session name }
     property var _savedSessions: ({})
@@ -55,6 +56,7 @@ Singleton {
         busy = true;
         message = "";
         _password = password;
+        _answered = false;
         Greetd.createSession(user.login);
     }
 
@@ -85,7 +87,7 @@ Singleton {
 
         function onAuthMessage(message, error, responseRequired, echoResponse) {
             if (responseRequired) {
-                if (root._password === "") {
+                if (root._answered) {
                     // a second prompt (e.g. password expired): not handled here
                     Greetd.cancelSession();
                     root._fail(message);
@@ -93,6 +95,7 @@ Singleton {
                 }
                 Greetd.respond(root._password);
                 root._password = "";
+                root._answered = true;
             } else if (error) {
                 root.message = message;
             }

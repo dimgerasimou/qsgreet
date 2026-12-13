@@ -91,7 +91,7 @@ FocusScope {
 
     function submit() {
         sessionsOpen = false;
-        if (Auth.input !== "")
+        if (Auth.input !== "" || Config.allowEmptyPassword)
             Auth.login(Auth.input);
         password.forceActiveFocus();
     }
@@ -283,7 +283,7 @@ FocusScope {
             // login button
             Rectangle {
                 id: go
-                readonly property bool ready: Auth.input !== "" && !Auth.busy && form.interactive
+                readonly property bool ready: (Auth.input !== "" || Config.allowEmptyPassword) && !Auth.busy && form.interactive
 
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
