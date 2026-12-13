@@ -30,6 +30,9 @@ Singleton {
     readonly property string avatar: json.avatar
     readonly property bool allowEmptyPassword: json.allowEmptyPassword
     readonly property string wallpaper: json.wallpaper
+    readonly property var wallpapers: json.wallpapers
+    readonly property string wallpaperFill: json.wallpaperFill
+    readonly property real wallpaperBlur: json.wallpaperBlur
     readonly property bool gradient: json.gradient
     readonly property real dim: json.dim
     readonly property int blurMax: json.blur
@@ -39,6 +42,22 @@ Singleton {
     readonly property string timeFormat: json.timeFormat
     readonly property string dateFormat: json.dateFormat
     readonly property var colors: json.colors
+
+    // The wallpaper for one monitor: its entry in "wallpapers" (by output
+    // name, e.g. "DP-1", or part of the model, e.g. "ULTRAGEAR"), else
+    // "wallpaper".
+    function wallpaperFor(monitor) {
+        const map = wallpapers ?? {};
+        const name = monitor?.name ?? "";
+        const model = (monitor?.model ?? "").toLowerCase();
+        if (name in map)
+            return map[name];
+        for (const key in map) {
+            if (key !== "" && model.includes(key.toLowerCase()))
+                return map[key];
+        }
+        return wallpaper;
+    }
 
     // a file path as a URL for Image/Video sources, with characters like
     // "#", "%" or spaces escaped ("file://" + path breaks on those)
@@ -91,6 +110,14 @@ Singleton {
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.
             property string wallpaper: ""
+            // per monitor, overriding "wallpaper": { "DP-1": "/path", ... };
+            // keys are output names or part of the model, like "primary"
+            property var wallpapers: ({})
+            // how it fills the screen: "crop", "fit" (borders in the
+            // background colour) or "stretch"
+            property string wallpaperFill: "crop"
+            // blur the wallpaper itself, 0 (off) to 1
+            property real wallpaperBlur: 0
             // with no wallpaper: a gradient from the colours below (true)
             // or the plain background colour (false)
             property bool gradient: true

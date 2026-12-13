@@ -9,11 +9,15 @@ import QtMultimedia
 Video {
     property int pixelWidth
     property int pixelHeight
+    property string path
     readonly property bool ready: playbackState === MediaPlayer.PlayingState
 
     anchors.fill: parent
-    source: Config.fileUrl(Config.wallpaper)
-    fillMode: VideoOutput.PreserveAspectCrop
+    source: Config.fileUrl(path)
+    // "wallpaperFill"
+    fillMode: Config.wallpaperFill === "fit" ? VideoOutput.PreserveAspectFit
+            : Config.wallpaperFill === "stretch" ? VideoOutput.Stretch
+            : VideoOutput.PreserveAspectCrop
     autoPlay: true
     loops: MediaPlayer.Infinite
     muted: true

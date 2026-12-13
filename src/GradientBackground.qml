@@ -11,6 +11,7 @@ ShaderEffect {
     // same interface as the other backgrounds (unused here)
     property int pixelWidth
     property int pixelHeight
+    property string path
     readonly property bool ready: true
 
     // shader inputs, matched by name (not "top"/"bottom": Item already has

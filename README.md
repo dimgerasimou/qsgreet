@@ -92,6 +92,9 @@ over what's new.
 | `allowEmptyPassword` | `false` | let Enter log in with an empty password, for users without one (off, because a stray Enter counts as a failed attempt for faillock) |
 | `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password), `0` = never |
 | `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia (`qt6-multimedia`) |
+| `wallpapers` | `{}` | per-monitor wallpapers, overriding `wallpaper`: `{ "DP-1": "/path", "ULTRAGEAR": "/path" }` (output name or part of the model) |
+| `wallpaperFill` | `"crop"` | `"crop"` (fill the screen), `"fit"` (whole picture, borders in the `background` colour) or `"stretch"` |
+| `wallpaperBlur` | `0` | blur the wallpaper itself, 0 to 1 (`blur` is only behind the form) |
 | `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |

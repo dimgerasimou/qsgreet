@@ -70,6 +70,7 @@ PanelWindow {
             anchors.fill: parent
             pixelWidth: Math.round(win.modelData.width * win.modelData.devicePixelRatio)
             pixelHeight: Math.round(win.modelData.height * win.modelData.devicePixelRatio)
+            monitor: win.modelData
             Component.onCompleted: if (ready) content.revealed = true
         }
 

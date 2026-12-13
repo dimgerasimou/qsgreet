@@ -6,6 +6,7 @@
 // (QtMultimedia) is optional.
 
 import QtQuick
+import QtQuick.Effects
 
 Item {
     id: root
@@ -14,8 +15,10 @@ Item {
     // the window, which settles on its screen a moment later)
     required property int pixelWidth
     required property int pixelHeight
+    // the monitor (a Quickshell screen), to pick its own wallpaper
+    required property var monitor
 
-    readonly property string path: Config.wallpaper
+    readonly property string path: Config.wallpaperFor(monitor)
     readonly property string kind: kindOf(path)
     // what to load; reloads whenever it changes
     readonly property string key: kindOf(path) + ":" + path
@@ -37,9 +40,27 @@ Item {
         || loader.status === Loader.Error
         || (loader.item?.ready ?? false)
 
+    // "wallpaperBlur": the loaded wallpaper blurred as a whole. It is made
+    // a little bigger than the screen, so the blur's soft, darker edges
+    // fall outside it.
+    readonly property real blurAmount: kind === "gradient" || kind === "none" ? 0 : Config.wallpaperBlur
+
     Loader {
         id: loader
         anchors.fill: parent
+        anchors.margins: root.blurAmount > 0 ? -64 * root.blurAmount : 0
+        // drawn through the effect below instead, when blurred
+        visible: root.blurAmount === 0
+    }
+
+    MultiEffect {
+        anchors.fill: loader
+        visible: root.blurAmount > 0
+        source: loader
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blur: root.blurAmount
+        blurMax: 64
     }
 
     function load() {
@@ -50,7 +71,7 @@ Item {
             gradient: "GradientBackground.qml",
         })[kindOf(path)];
         if (file)
-            loader.setSource(file, { pixelWidth: pixelWidth, pixelHeight: pixelHeight });
+            loader.setSource(file, { pixelWidth: pixelWidth, pixelHeight: pixelHeight, path: path });
         else
             loader.source = "";
     }

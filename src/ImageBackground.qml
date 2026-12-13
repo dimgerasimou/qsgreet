@@ -7,6 +7,7 @@ import QtQuick
 Image {
     property int pixelWidth
     property int pixelHeight
+    property string path
     // loaded or failed (before loading starts the status is Null, which
     // must not count as ready)
     readonly property bool ready: status === Image.Ready || status === Image.Error
@@ -14,8 +15,11 @@ Image {
     anchors.fill: parent
     sourceSize.width: pixelWidth
     sourceSize.height: pixelHeight
-    source: Config.fileUrl(Config.wallpaper)
-    fillMode: Image.PreserveAspectCrop
+    source: Config.fileUrl(path)
+    // "wallpaperFill"
+    fillMode: Config.wallpaperFill === "fit" ? Image.PreserveAspectFit
+            : Config.wallpaperFill === "stretch" ? Image.Stretch
+            : Image.PreserveAspectCrop
     asynchronous: true
     cache: false
 }
