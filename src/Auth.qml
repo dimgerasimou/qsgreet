@@ -22,6 +22,9 @@ Singleton {
     // true from a successful login until the session starts: the windows
     // fade out meanwhile, so the handoff isn't a hard cut to black
     property bool leaving: false
+    // Caps Lock, as far as the typed keys tell (see LoginForm). Starts
+    // off: the greeter's compositor starts with a fresh keyboard state.
+    property bool capsLock: false
     // false when run outside greetd (preview from your own session)
     readonly property bool available: Greetd.available
 

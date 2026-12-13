@@ -66,6 +66,22 @@ FocusScope {
 
     transform: Translate { id: shake }
 
+    // Qt has no way to ask for the Caps Lock state, so guess it from the
+    // keys: a letter whose case doesn't match Shift means Caps Lock is on.
+    // The Caps Lock key itself flips the guess until the next letter.
+    function guessCapsLock(event) {
+        if (event.key === Qt.Key_CapsLock) {
+            Auth.capsLock = !Auth.capsLock;
+            return;
+        }
+        const t = event.text;
+        if (t.length !== 1 || t.toLowerCase() === t.toUpperCase())
+            return;  // not a letter
+        const upper = t !== t.toLowerCase();
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        Auth.capsLock = upper !== shift;
+    }
+
     SequentialAnimation {
         id: shakeAnim
         loops: 2
@@ -167,6 +183,7 @@ FocusScope {
                     } else if (event.key === Qt.Key_Backtab) {
                         Auth.nextSession(-1);
                     } else {
+                        form.guessCapsLock(event);
                         return;
                     }
                     event.accepted = true;
@@ -180,6 +197,27 @@ FocusScope {
                     color: Config.colors.muted
                     font: password.font
                 }
+            }
+        }
+
+        // Caps Lock warning
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            visible: Auth.capsLock && !Auth.busy
+            spacing: 6
+
+            Text {
+                text: "󰘲"
+                color: Config.colors.subtext
+                font.family: Config.iconFont
+                font.pixelSize: 16
+            }
+
+            Text {
+                text: "Caps Lock is on"
+                color: Config.colors.subtext
+                font.family: Config.font
+                font.pixelSize: 14
             }
         }
 
