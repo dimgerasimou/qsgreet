@@ -9,7 +9,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // [{ login, name }]
+    // [{ login, name, icon }]; icon is a file path or ""
     property var list: []
 
     Process {
@@ -19,7 +19,7 @@ Singleton {
             onStreamFinished: {
                 root.list = text.split("\n").filter(l => l.length > 0).map(l => {
                     const p = l.split("\t");
-                    return { login: p[0], name: p[1] || p[0] };
+                    return { login: p[0], name: p[1] || p[0], icon: p[2] || "" };
                 });
             }
         }

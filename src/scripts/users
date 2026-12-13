@@ -1,8 +1,20 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Prints one human user per line: login<TAB>display name.
+# Prints one human user per line: login<TAB>display name<TAB>picture.
 # Human = UID 1000-59999 with a real login shell.
+# Picture = AccountsService's Icon= line when the greeter can read it (the
+# users/ folder is often root-only), else /var/lib/AccountsService/icons/LOGIN,
+# else empty (the form shows the initial instead).
+as=/var/lib/AccountsService
+tab=$(printf '\t')
+
 awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {
     split($5, g, ",")
     print $1 "\t" (g[1] != "" ? g[1] : $1)
-}' /etc/passwd
+}' /etc/passwd |
+while IFS="$tab" read -r login name; do
+    icon=$(sed -n 's/^Icon=//p' "$as/users/$login" 2>/dev/null | head -n 1)
+    [ -f "$icon" ] && [ -r "$icon" ] || icon="$as/icons/$login"
+    [ -f "$icon" ] && [ -r "$icon" ] || icon=
+    printf '%s\t%s\t%s\n' "$login" "$name" "$icon"
+done

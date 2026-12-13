@@ -100,20 +100,8 @@ FocusScope {
                 onClicked: Auth.nextUser(-1)
             }
 
-            Rectangle {
-                width: 44
-                height: 44
-                radius: 22
-                color: Config.colors.accent
-
-                Text {
-                    anchors.centerIn: parent
-                    text: (Auth.user?.name ?? "?").charAt(0).toUpperCase()
-                    color: Config.colors.surface
-                    font.family: Config.font
-                    font.pixelSize: 20
-                    font.weight: Font.Bold
-                }
+            Avatar {
+                user: Auth.user
             }
 
             Text {

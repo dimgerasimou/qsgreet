@@ -90,6 +90,20 @@ The greeter runs as the `greeter` user, which usually can't read your home
 folder: keep the wallpaper and fonts in system locations
 (`/usr/share/backgrounds`, `/usr/share/fonts`).
 
+## User pictures
+
+Each user's picture comes from AccountsService, like in most other greeters:
+the `Icon=` line of `/var/lib/AccountsService/users/LOGIN` when the greeter
+can read it, else `/var/lib/AccountsService/icons/LOGIN`. Users without a
+picture get their initial on an accent-coloured circle. `~/.face` is not
+used, since the greeter can't read your home folder.
+
+To set one without running the AccountsService daemon:
+
+```sh
+sudo install -Dm644 picture.png /var/lib/AccountsService/icons/$USER
+```
+
 ## Try it without logging out
 
 ```sh
