@@ -130,6 +130,10 @@ FocusScope {
         anchors.fill: parent
         z: 1000
         enabled: form.sessionsOpen
+        // a MouseArea shows the arrow by default, even when disabled, and
+        // this one is on top of everything: without this no button or field
+        // underneath could set its own cursor
+        cursorShape: undefined
         onPressed: mouse => {
             mouse.accepted = false;
             const over = item => item.contains(mapToItem(item, mouse.x, mouse.y));
@@ -251,17 +255,6 @@ FocusScope {
                     event.accepted = true;
                 }
 
-                // a click on the field focuses it again; the click itself
-                // still reaches the text input (cursor placement etc.)
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.IBeamCursor
-                    onPressed: mouse => {
-                        form.fieldActive = true;
-                        mouse.accepted = false;
-                    }
-                }
-
                 Text {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
@@ -269,6 +262,21 @@ FocusScope {
                     text: Auth.busy ? "Logging in…" : "Password"
                     color: Config.colors.muted
                     font: password.font
+                }
+            }
+
+            // The whole field (up to the login button) shows the text cursor,
+            // also its padding. A click focuses the field again; the press
+            // still reaches the text input underneath (cursor placement etc.).
+            MouseArea {
+                anchors.fill: parent
+                anchors.rightMargin: go.width + go.anchors.rightMargin
+                enabled: form.interactive
+                cursorShape: Qt.IBeamCursor
+                onPressed: mouse => {
+                    form.fieldActive = true;
+                    password.forceActiveFocus();
+                    mouse.accepted = false;
                 }
             }
 
