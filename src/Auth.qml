@@ -32,7 +32,8 @@ Singleton {
 
     property string _password: ""
     property string _savedUser: ""
-    property string _savedSession: ""
+    // each user's last session: { login: session name }
+    property var _savedSessions: ({})
 
     function nextUser(step) {
         if (Users.list.length > 0)
@@ -66,7 +67,7 @@ Singleton {
     }
 
     function _launch() {
-        state.setText(user.login + "\t" + session.name + "\n");
+        _save();
         // greetd joins these words with spaces and runs
         // `sh -c "exec <words>"` (after sourcing /etc/profile), so pass the
         // Exec line's words as they are: wrapping them in another
@@ -119,7 +120,8 @@ Singleton {
         onTriggered: root._launch()
     }
 
-    // last user + session: "login<TAB>session name"
+    // One "login<TAB>session name" line per user who has logged in, the
+    // last one first. (The old one-line file reads the same way.)
     FileView {
         id: state
         path: Config.stateFile
@@ -127,17 +129,42 @@ Singleton {
         printErrors: false
     }
 
-    function _restore() {
-        const ui = Users.list.findIndex(u => u.login === _savedUser);
-        if (ui >= 0) userIndex = ui;
-        const si = Sessions.list.findIndex(s => s.name === _savedSession);
+    function _save() {
+        const saved = Object.assign({}, _savedSessions);
+        saved[user.login] = session.name;
+        const lines = [user.login + "\t" + session.name];
+        for (const login in saved) {
+            if (login !== user.login)
+                lines.push(login + "\t" + saved[login]);
+        }
+        state.setText(lines.join("\n") + "\n");
+    }
+
+    // pick the user's last session, if they have one
+    function _restoreSession() {
+        const name = user ? _savedSessions[user.login] : undefined;
+        const si = Sessions.list.findIndex(s => s.name === name);
         if (si >= 0) sessionIndex = si;
     }
 
+    function _restore() {
+        const ui = Users.list.findIndex(u => u.login === _savedUser);
+        if (ui >= 0) userIndex = ui;
+        _restoreSession();
+    }
+
+    onUserChanged: _restoreSession()
+
     Component.onCompleted: {
-        const p = (state.text() || "").trim().split("\t");
-        _savedUser = p[0] ?? "";
-        _savedSession = p[1] ?? "";
+        const saved = {};
+        const lines = (state.text() || "").split("\n").filter(l => l.includes("\t"));
+        for (const line of lines) {
+            const p = line.split("\t");
+            if (!(p[0] in saved))
+                saved[p[0]] = p[1];
+        }
+        _savedSessions = saved;
+        _savedUser = lines.length > 0 ? lines[0].split("\t")[0] : "";
         _restore();
     }
 
