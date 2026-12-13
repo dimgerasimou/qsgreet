@@ -68,6 +68,15 @@ monitor layout there (same syntax as your own Hyprland config). On
 multi-GPU laptops, set `AQ_DRM_DEVICES` there so the greeter renders on the
 integrated GPU.
 
+On laptops it also turns the built-in panel off while the lid is closed and
+another monitor is connected, so the cursor and the form stay where you can
+see them. If your panel's monitor rule isn't `eDP-1`, set `PANEL` to its
+`output` (e.g. `"desc:AU Optronics"`).
+
+`make install` never replaces an existing `/etc/qsgreet/hyprland.lua`. After
+an update, compare yours with `/usr/share/doc/qsgreet/hyprland.lua` and copy
+over what's new.
+
 ## Configure
 
 `/etc/qsgreet/config.json`. Every key is optional.
