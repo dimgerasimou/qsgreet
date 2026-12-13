@@ -12,8 +12,21 @@ Singleton {
     // [{ name, exec, desktop }]
     property var list: []
 
+    // QSGREET_DEMO=1 (make demo): made-up sessions instead of the
+    // installed ones.
+    readonly property bool demo: !!Quickshell.env("QSGREET_DEMO")
+
+    Component.onCompleted: {
+        if (demo)
+            list = [
+                { name: "Hyprland", exec: "start-hyprland", desktop: "hyprland" },
+                { name: "niri", exec: "niri-session", desktop: "niri" },
+                { name: "Sway", exec: "sway", desktop: "sway" },
+            ];
+    }
+
     Process {
-        running: true
+        running: !root.demo
         command: ["sh", Quickshell.shellDir + "/scripts/sessions"]
         stdout: StdioCollector {
             onStreamFinished: {

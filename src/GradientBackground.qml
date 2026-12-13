@@ -16,10 +16,9 @@ ShaderEffect {
     // shader inputs, matched by name (not "top"/"bottom": Item already has
     // those, as anchor lines)
     property color topColor: Config.colors.background
-    // only part of the way to surface, so the fade stays gentle
-    property color bottomColor: Qt.tint(Config.colors.background, Config.alpha(Config.colors.surface, 0.6))
+    property color bottomColor: Config.colors.surface
     property color glowColor: Config.colors.accent
-    property real glowStrength: 0.12
+    property real glowStrength: 0.22
     property size area: Qt.size(width, height)
 
     anchors.fill: parent

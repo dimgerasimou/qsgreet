@@ -15,7 +15,7 @@ LICDIR  := $(DESTDIR)$(PREFIX)/share/licenses/qsgreet
 
 SHADERS := $(patsubst %.frag,%.frag.qsb,$(wildcard src/shaders/*.frag))
 
-.PHONY: all install uninstall preview clean
+.PHONY: all install uninstall preview demo clean
 .DEFAULT_GOAL := all
 
 all: $(SHADERS)

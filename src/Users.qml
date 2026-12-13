@@ -12,13 +12,17 @@ Singleton {
     // [{ login, name, icon }]; icon is a file path or ""
     property var list: []
 
-    // QSGREET_DEMO=1: a made-up user instead of the real ones, for
-    // screenshots of the preview
+    // QSGREET_DEMO=1 (make demo): made-up users instead of the real ones,
+    // for screenshots of the preview
     readonly property bool demo: !!Quickshell.env("QSGREET_DEMO")
 
     Component.onCompleted: {
         if (demo)
-            list = [{ login: "alex", name: "Alex Doe", icon: "" }];
+            list = [
+                { login: "alex", name: "Alex Doe", icon: "" },
+                { login: "sam", name: "Sam Rivera", icon: "" },
+                { login: "jordan", name: "Jordan Lee", icon: "" },
+            ];
     }
 
     Process {

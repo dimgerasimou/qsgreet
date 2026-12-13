@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The card: user, password, session. Sits over a blurred copy of the
-// wallpaper. Keys: Enter logs in, Esc clears, Up/Down switch user,
-// Tab/Shift+Tab switch session.
+// The card: picture and name, password with a login button, session
+// dropdown. Sits over a blurred copy of the wallpaper. Keys: Enter logs in,
+// Esc clears (or closes the dropdown), Up/Down switch user, Tab/Shift+Tab
+// switch session.
 
 import QtQuick
 import QtQuick.Effects
@@ -16,9 +17,15 @@ FocusScope {
     // only the form on the primary monitor takes keys; in the mirror
     // layout the others show the same state
     property bool interactive: true
+    // the session list is open
+    property bool sessionsOpen: false
+    // the password field looks focused. A click elsewhere (also on the user
+    // arrows or the session list) clears it, but the field keeps the
+    // keyboard: the next key (or a click on it) brings it back.
+    property bool fieldActive: true
 
-    width: 400
-    height: column.implicitHeight + 56
+    width: 460
+    height: column.implicitHeight + 2 * column.anchors.margins
 
     // ---- blurred backdrop, clipped to the card's rounded shape ----
     Item {
@@ -82,6 +89,13 @@ FocusScope {
         Auth.capsLock = upper !== shift;
     }
 
+    function submit() {
+        sessionsOpen = false;
+        if (Auth.input !== "")
+            Auth.login(Auth.input);
+        password.forceActiveFocus();
+    }
+
     SequentialAnimation {
         id: shakeAnim
         loops: 2
@@ -97,34 +111,67 @@ FocusScope {
         }
     }
 
+    // a click anywhere else closes the session list and unfocuses the field
+    MouseArea {
+        parent: form.parent
+        anchors.fill: parent
+        z: -1
+        onClicked: {
+            form.sessionsOpen = false;
+            form.fieldActive = false;
+        }
+    }
+
+    // While the session list is open, any press outside it (also on a button
+    // or the password field) closes it. The press isn't used up: it still
+    // reaches whatever is under it.
+    MouseArea {
+        parent: form.parent
+        anchors.fill: parent
+        z: 1000
+        enabled: form.sessionsOpen
+        onPressed: mouse => {
+            mouse.accepted = false;
+            const over = item => item.contains(mapToItem(item, mouse.x, mouse.y));
+            if (!over(popup) && !over(combo))
+                form.sessionsOpen = false;
+        }
+    }
+
     // ---- content ----
     ColumnLayout {
         id: column
         anchors.fill: parent
-        anchors.margins: 28
+        anchors.margins: 36
         spacing: 16
 
-        // user (arrows only when there is more than one)
+        Avatar {
+            Layout.alignment: Qt.AlignHCenter
+            user: Auth.user
+            size: 104
+        }
+
+        // name (arrows only when there is more than one user)
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: 8
             spacing: 8
 
             IconButton {
                 visible: Users.list.length > 1
                 icon: "󰅁"
                 size: 32
-                onClicked: Auth.nextUser(-1)
-            }
-
-            Avatar {
-                user: Auth.user
+                onClicked: {
+                    form.fieldActive = false;
+                    Auth.nextUser(-1);
+                }
             }
 
             Text {
                 text: Auth.user?.name ?? "No users"
                 color: Config.colors.text
                 font.family: Config.font
-                font.pixelSize: 20
+                font.pixelSize: 24
                 font.weight: Font.DemiBold
             }
 
@@ -132,52 +179,67 @@ FocusScope {
                 visible: Users.list.length > 1
                 icon: "󰅂"
                 size: 32
-                onClicked: Auth.nextUser(1)
+                onClicked: {
+                    form.fieldActive = false;
+                    Auth.nextUser(1);
+                }
             }
         }
 
-        // password
+        // password, with the login button inside on the right
         Rectangle {
+            id: field
             Layout.fillWidth: true
-            Layout.preferredHeight: 48
-            radius: 12
+            Layout.preferredHeight: 56
+            radius: 14
             color: Config.colors.field
             border.width: 2
             border.color: Auth.busy ? Config.colors.muted
-                        : form.interactive ? Config.colors.accent
-                        : "transparent"
+                        : !form.interactive ? "transparent"
+                        : form.fieldActive ? Config.colors.accent
+                        : Config.alpha(Config.colors.subtext, 0.25)
 
             Behavior on border.color { ColorAnimation { duration: 120 } }
 
             TextInput {
                 id: password
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: 18
+                anchors.rightMargin: go.width + 16
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
                 readOnly: Auth.busy || !form.interactive
                 focus: form.interactive
-                cursorVisible: form.interactive && activeFocus
+                cursorVisible: form.interactive && activeFocus && form.fieldActive
                 text: Auth.input
-                onTextEdited: Auth.input = text
+                onTextEdited: {
+                    Auth.input = text;
+                    form.sessionsOpen = false;
+                }
                 color: Config.colors.text
                 selectionColor: Config.colors.accent
                 font.family: Config.font
                 font.pixelSize: 18
                 clip: true
 
-                onAccepted: Auth.login(Auth.input)
+                onAccepted: form.submit()
 
                 Keys.onPressed: event => {
+                    form.fieldActive = true;
                     if (event.key === Qt.Key_Escape) {
-                        if (!Auth.available && Auth.input === "") Qt.quit();  // leave the preview
-                        Auth.input = "";
+                        if (form.sessionsOpen) {
+                            form.sessionsOpen = false;
+                        } else {
+                            if (!Auth.available && Auth.input === "") Qt.quit();  // leave the preview
+                            Auth.input = "";
+                        }
                     } else if (event.key === Qt.Key_Up) {
-                        Auth.nextUser(-1);
+                        if (form.sessionsOpen) Auth.nextSession(-1);
+                        else Auth.nextUser(-1);
                     } else if (event.key === Qt.Key_Down) {
-                        Auth.nextUser(1);
+                        if (form.sessionsOpen) Auth.nextSession(1);
+                        else Auth.nextUser(1);
                     } else if (event.key === Qt.Key_Tab) {
                         Auth.nextSession(1);
                     } else if (event.key === Qt.Key_Backtab) {
@@ -189,6 +251,17 @@ FocusScope {
                     event.accepted = true;
                 }
 
+                // a click on the field focuses it again; the click itself
+                // still reaches the text input (cursor placement etc.)
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.IBeamCursor
+                    onPressed: mouse => {
+                        form.fieldActive = true;
+                        mouse.accepted = false;
+                    }
+                }
+
                 Text {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
@@ -198,8 +271,181 @@ FocusScope {
                     font: password.font
                 }
             }
+
+            // login button
+            Rectangle {
+                id: go
+                readonly property bool ready: Auth.input !== "" && !Auth.busy && form.interactive
+
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.rightMargin: 8
+                width: 40
+                height: 40
+                radius: field.radius - 6
+                color: !ready ? Config.alpha(Config.colors.accent, 0.25)
+                     : goMouse.pressed ? Qt.darker(Config.colors.accent, 1.2)
+                     : goMouse.containsMouse ? Qt.lighter(Config.colors.accent, 1.1)
+                     : Config.colors.accent
+
+                Behavior on color { ColorAnimation { duration: 120 } }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰁔"
+                    color: go.ready ? Config.colors.surface : Config.colors.muted
+                    font.family: Config.iconFont
+                    font.pixelSize: 20
+                }
+
+                MouseArea {
+                    id: goMouse
+                    anchors.fill: parent
+                    enabled: go.ready
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: form.submit()
+                }
+            }
         }
 
+        // session dropdown
+        Rectangle {
+            id: combo
+            readonly property bool canOpen: form.interactive && Sessions.list.length > 1
+
+            // the open list stays above the messages below the box
+            z: 1
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: 48
+            radius: 14
+            color: comboMouse.containsMouse ? Config.alpha(Config.colors.hover, 0.6)
+                                            : Config.alpha(Config.colors.field, 0.6)
+            border.width: 1
+            border.color: form.sessionsOpen ? Config.colors.accent
+                                            : Config.alpha(Config.colors.subtext, 0.25)
+
+            Behavior on color { ColorAnimation { duration: 120 } }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 14
+                spacing: 10
+
+                Text {
+                    text: "󰍹"
+                    color: Config.colors.subtext
+                    font.family: Config.iconFont
+                    font.pixelSize: 18
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Auth.session?.name ?? "No sessions"
+                    elide: Text.ElideRight
+                    color: Config.colors.text
+                    font.family: Config.font
+                    font.pixelSize: 16
+                }
+
+                Text {
+                    visible: combo.canOpen
+                    text: "󰅀"
+                    color: Config.colors.subtext
+                    font.family: Config.iconFont
+                    font.pixelSize: 18
+                    rotation: form.sessionsOpen ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 150 } }
+                }
+            }
+
+            MouseArea {
+                id: comboMouse
+                anchors.fill: parent
+                enabled: combo.canOpen
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    form.sessionsOpen = !form.sessionsOpen;
+                    form.fieldActive = false;
+                    password.forceActiveFocus();
+                }
+            }
+
+            // the list, under the box (may hang below the card)
+            Rectangle {
+                id: popup
+                visible: opacity > 0
+                opacity: form.sessionsOpen ? 1 : 0
+                z: 10
+                // below the box, or above it when the screen ends first
+                y: form.sessionsOpen && opensUp() ? -height - 6 : combo.height + 6
+
+                function opensUp() {
+                    const bottom = combo.mapToItem(form.parent, 0, combo.height).y;
+                    return bottom + 6 + height > form.parent.height - 24;
+                }
+                width: combo.width
+                height: list.contentHeight + 12
+                radius: combo.radius
+                color: Config.alpha(Config.colors.surface, 0.97)
+                border.width: 1
+                border.color: Config.alpha(Config.colors.accent, 0.6)
+
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+
+                ListView {
+                    id: list
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    interactive: contentHeight > height
+                    clip: true
+                    model: Sessions.list
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: index === Auth.sessionIndex
+
+                        width: ListView.view.width
+                        height: 40
+                        radius: combo.radius - 6
+                        color: current ? Config.alpha(Config.colors.accent, 0.25)
+                             : itemMouse.containsMouse ? Config.alpha(Config.colors.hover, 0.8)
+                             : "transparent"
+
+                        Text {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            verticalAlignment: Text.AlignVCenter
+                            text: modelData.name
+                            elide: Text.ElideRight
+                            color: current ? Config.colors.accent : Config.colors.text
+                            font.family: Config.font
+                            font.pixelSize: 15
+                        }
+
+                        MouseArea {
+                            id: itemMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                Auth.sessionIndex = index;
+                                form.sessionsOpen = false;
+                                form.fieldActive = false;
+                                password.forceActiveFocus();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // under everything, so the fields above never move
         // Caps Lock warning
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -231,33 +477,6 @@ FocusScope {
             color: Config.colors.error
             font.family: Config.font
             font.pixelSize: 14
-        }
-
-        // session
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 4
-
-            IconButton {
-                icon: "󰅁"
-                size: 28
-                visible: Sessions.list.length > 1
-                onClicked: Auth.nextSession(-1)
-            }
-
-            Text {
-                text: Auth.session?.name ?? "No sessions"
-                color: Config.colors.subtext
-                font.family: Config.font
-                font.pixelSize: 15
-            }
-
-            IconButton {
-                icon: "󰅂"
-                size: 28
-                visible: Sessions.list.length > 1
-                onClicked: Auth.nextSession(1)
-            }
         }
     }
 }

@@ -5,6 +5,7 @@
   "idleTimeout": 300,
   "showHostname": true,
   "showBattery": true,
+  "avatar": "initial",
   "wallpaper": "",
   "gradient": true,
   "dim": 0.3,

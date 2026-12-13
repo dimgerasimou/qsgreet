@@ -27,7 +27,7 @@ void main() {
     vec3 c = mix(topColor.rgb, bottomColor.rgb, qt_TexCoord0.y);
 
     vec2 center = vec2(0.8, 1.1) * area;
-    float radius = max(area.x, area.y) * 0.6;
+    float radius = max(area.x, area.y) * 0.75;
     float d = clamp(distance(p, center) / radius, 0.0, 1.0);
     c = mix(c, glowColor.rgb, glowStrength * (1.0 - smoothstep(0.0, 1.0, d)));
 

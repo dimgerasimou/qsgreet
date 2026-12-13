@@ -27,6 +27,7 @@ Singleton {
     readonly property int idleTimeout: json.idleTimeout
     readonly property bool showHostname: json.showHostname
     readonly property bool showBattery: json.showBattery
+    readonly property string avatar: json.avatar
     readonly property string wallpaper: json.wallpaper
     readonly property bool gradient: json.gradient
     readonly property real dim: json.dim
@@ -72,6 +73,9 @@ Singleton {
             // bottom-left corner: machine name, battery (laptops only)
             property bool showHostname: true
             property bool showBattery: true
+            // users without a picture: "initial" (first letter on an accent
+            // circle) or "icon" (an outline person)
+            property string avatar: "initial"
 
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A user's picture in a circle, or their initial on an accent circle when
-// there is no picture (or it fails to load).
+// A user's picture in a circle. Without one (or when it fails to load):
+// the first letter of their name on an accent circle ("avatar": "initial")
+// or an outline person icon ("avatar": "icon").
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 
 Item {
     id: root
@@ -21,7 +23,7 @@ Item {
         anchors.fill: parent
         radius: width / 2
         color: Config.colors.accent
-        visible: !root.hasIcon
+        visible: !root.hasIcon && Config.avatar !== "icon"
 
         Text {
             anchors.centerIn: parent
@@ -30,6 +32,25 @@ Item {
             font.family: Config.font
             font.pixelSize: Math.round(root.size * 0.45)
             font.weight: Font.Bold
+        }
+    }
+
+    // Head and shoulders, drawn from the "user" icon of Tabler Icons (MIT).
+    Shape {
+        anchors.fill: parent
+        visible: !root.hasIcon && Config.avatar === "icon"
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeColor: Config.colors.text
+            strokeWidth: 2 * root.size / 24
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            scale: Qt.size(root.size / 24, root.size / 24)
+
+            PathSvg { path: "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" }
+            PathSvg { path: "M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" }
         }
     }
 

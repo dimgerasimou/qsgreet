@@ -74,7 +74,8 @@ PanelWindow {
             interactive: win.main
             backdrop: background
             anchors.horizontalCenter: parent.horizontalCenter
-            y: parent.height * 0.52
+            // a bit above the middle: the card is taller than it used to be
+            y: parent.height * 0.44
         }
 
         InfoBar {

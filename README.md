@@ -79,6 +79,7 @@ integrated GPU.
 | `quietSession` | `true` | send the session's console output to `/dev/null` so it doesn't flash on screen |
 | `showHostname` | `true` | show the machine's name in the bottom-left corner |
 | `showBattery` | `true` | show the battery next to it (only on machines with one) |
+| `avatar` | `"initial"` | users without a picture: `"initial"` (first letter on an accent circle) or `"icon"` (an outline person) |
 | `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password), `0` = never |
 | `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia (`qt6-multimedia`) |
 | `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |
@@ -117,8 +118,8 @@ make preview
 Runs the greeter in your current Hyprland session with `config/config.json`.
 Logging in is disabled outside greetd. Esc on an empty password field quits.
 
-For screenshots, `QSGREET_DEMO=1 make preview` shows a made-up user and
-hostname instead of yours.
+For screenshots, `make demo` does the same with made-up users, sessions
+and hostname instead of yours.
 
 ## License
 
