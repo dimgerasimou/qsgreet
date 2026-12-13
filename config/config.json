@@ -2,6 +2,7 @@
   "layout": "main",
   "primary": "",
   "quietSession": true,
+  "idleTimeout": 300,
   "wallpaper": "/usr/share/backgrounds/qsgreet.jpg",
   "dim": 0.3,
   "blur": 64,

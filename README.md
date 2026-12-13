@@ -76,6 +76,7 @@ integrated GPU.
 | `layout` | `"main"` | `"main"`: form on the primary monitor only. `"mirror"`: form on every monitor (typing still goes to the primary) |
 | `primary` | `""` | output name (`"DP-1"`) or part of the monitor model (`"ULTRAGEAR"`); empty = the biggest monitor. Gets the keyboard and the cursor |
 | `quietSession` | `true` | send the session's console output to `/dev/null` so it doesn't flash on screen |
+| `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password); `0` = never |
 | `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user; empty = plain colour. Videos need QtMultimedia with FFmpeg (`qt6-multimedia-ffmpeg`) |
 | `dim` | `0.3` | darken the wallpaper, 0 to 1 |
 | `blur` | `64` | blur strength behind the form |

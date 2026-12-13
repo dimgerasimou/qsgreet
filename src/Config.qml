@@ -24,6 +24,7 @@ Singleton {
     readonly property string layout: json.layout
     readonly property string primary: json.primary
     readonly property bool quietSession: json.quietSession
+    readonly property int idleTimeout: json.idleTimeout
     readonly property string wallpaper: json.wallpaper
     readonly property real dim: json.dim
     readonly property int blurMax: json.blur
@@ -63,6 +64,8 @@ Singleton {
             // Send the session's console output to /dev/null, so it doesn't
             // flash on the screen between the greeter and the desktop.
             property bool quietSession: true
+            // Seconds without input before the monitors turn off; 0 = never.
+            property int idleTimeout: 300
 
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.
