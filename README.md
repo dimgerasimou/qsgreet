@@ -155,6 +155,11 @@ config's value stays.
 - Write files atomically (to a temporary name, then `mv`), so the greeter
 never reads half a file.
 
+The cursor is drawn by the compositor, not the greeter, so it isn't part of
+`theme.json`. Put the name of a cursor theme from `/usr/share/icons` in
+`/var/lib/qsgreet/theme/cursor` and `/etc/qsgreet/hyprland.lua` applies it when the
+greeter starts.
+
 Anyone in the group can change what every user sees before logging in, so
 only add people you'd trust with that.
 

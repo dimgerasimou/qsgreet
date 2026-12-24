@@ -79,5 +79,16 @@ hl.config({
 hl.layer_rule({ name = "qsgreet-in", match = { namespace = "^qsgreet$" }, animation = "fade" })
 
 hl.on("hyprland.start", function()
+    -- A theme switcher can name a cursor theme next to theme.json; it has to
+    -- be installed system-wide. Without the file the system default is used.
+    local f = io.open("/var/lib/qsgreet/theme/cursor")
+    if f then
+        local name = f:read("l")
+        f:close()
+        if name and name:match("^[%w_.-]+$") then
+            hl.exec_cmd("hyprctl setcursor " .. name .. " 28")
+        end
+    end
+
     hl.exec_cmd("quickshell -p /usr/share/qsgreet; hyprctl dispatch 'hl.dsp.exit()'")
 end)
