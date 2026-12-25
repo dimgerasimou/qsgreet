@@ -35,5 +35,13 @@ Item {
         blur: root.reveal
         blurMax: 64
         blurMultiplier: 1
+
+        layer.enabled: Config.wallText.hslLightness > 0.5
+        layer.effect: ShaderEffect {
+            property var source
+            property real amount: root.reveal
+            property color ink: Config.wallText
+            fragmentShader: Qt.resolvedUrl("shaders/calm.frag.qsb")
+        }
     }
 }

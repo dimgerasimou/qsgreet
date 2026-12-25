@@ -45,7 +45,7 @@ Singleton {
     }
 
     // The desktop, blurred, behind the lock screen. Anything can be on it,
-    // so the text is white over enough black to read it even on white.
+    // so the text is white and DesktopBackground darkens what is too bright.
     readonly property bool desktop: locker && pick("background") === "desktop"
 
     readonly property string layout: pick("layout")
@@ -68,7 +68,7 @@ Singleton {
     readonly property string wallpaperFill: pick("wallpaperFill")
     readonly property real wallpaperBlur: pick("wallpaperBlur")
     readonly property bool gradient: pick("gradient")
-    readonly property real dim: desktop ? (_lock.dim ?? 0.55) : pick("dim")
+    readonly property real dim: desktop ? (_lock.dim ?? 0) : pick("dim")
     readonly property int blurMax: pick("blur")
     readonly property int radius: pick("radius")
     readonly property real scale: Math.min(3, Math.max(0.3, pick("scale")))

@@ -154,8 +154,9 @@ over both:
 ```
 
 `"desktop"` needs [grim](https://gitlab.freedesktop.org/emersion/grim). The
-text is white over a black tint there, readable whatever is on the screen;
-change it with `dim`, `wallText` and `wallTint` in `lock.json`.
+text is white there, and bright windows are darkened until it reads well, while
+dark ones stay as they are. `dim` in `lock.json` darkens everything on top of
+that (0 to 1, none by default).
 
 With `hypridle`:
 
