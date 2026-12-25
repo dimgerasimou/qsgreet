@@ -7,8 +7,9 @@ import Quickshell.Io
 
 Row {
     id: root
-    spacing: 20
+    spacing: colors.chip === "transparent" ? 20 : 8
 
+    property var colors: Config.colors
     property string hostname: ""
     property int battery: -1         // percent; -1 = no battery
     property bool charging: false
@@ -45,26 +46,41 @@ Row {
 
     readonly property var levels: ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
 
-    component Entry: Row {
+    component Entry: Rectangle {
         property string icon
         property string label
-        property color tint: Config.colors.subtext
-        spacing: 8
+        property color tint: root.colors.subtext
+        readonly property int padding: root.colors.chip === "transparent" ? 0 : 14
 
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: parent.icon
-            color: parent.tint
-            font.family: Config.iconFont
-            font.pixelSize: 20
-        }
+        implicitWidth: row.implicitWidth + 2 * padding
+        implicitHeight: padding ? 40 : row.implicitHeight
+        radius: height / 2
+        color: root.colors.chip
+        border.width: padding ? 1 : 0
+        border.color: Config.alpha(root.colors.subtext, 0.25)
 
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: parent.label
-            color: Config.colors.subtext
-            font.family: Config.font
-            font.pixelSize: 16
+        Frost { backdrop: root.colors.frost ?? null }
+
+        Row {
+            id: row
+            anchors.centerIn: parent
+            spacing: 8
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: icon
+                color: tint
+                font.family: Config.iconFont
+                font.pixelSize: 20
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: label
+                color: root.colors.subtext
+                font.family: Config.font
+                font.pixelSize: 16
+            }
         }
     }
 
@@ -79,6 +95,6 @@ Row {
         icon: root.charging ? "󰂄"
             : root.levels[Math.max(0, Math.min(9, Math.ceil(root.battery / 10) - 1))]
         label: root.battery + "%"
-        tint: root.battery <= 15 && !root.charging ? Config.colors.error : Config.colors.subtext
+        tint: root.battery <= 15 && !root.charging ? Config.colors.error : root.colors.subtext
     }
 }

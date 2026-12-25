@@ -10,7 +10,9 @@ Singleton {
     id: root
 
     // [{ login, name, icon }]; icon is a file path or ""
-    property var list: []
+    // The lock screen has only its own user, known before the script ends.
+    property var list: Config.locker ? [{ login: me, name: me, icon: "" }] : []
+    readonly property string me: Quickshell.env("USER") ?? ""
 
     // QSGREET_DEMO=1 (make demo): made-up users instead of the real ones,
     // for screenshots of the preview
@@ -30,10 +32,15 @@ Singleton {
         command: ["sh", Quickshell.shellDir + "/scripts/users"]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.list = text.split("\n").filter(l => l.length > 0).map(l => {
+                const users = text.split("\n").filter(l => l.length > 0).map(l => {
                     const p = l.split("\t");
                     return { login: p[0], name: p[1] || p[0], icon: p[2] || "" };
                 });
+                const mine = users.filter(u => u.login === root.me);
+                if (!Config.locker)
+                    root.list = users;
+                else if (mine.length > 0)
+                    root.list = mine;
             }
         }
     }

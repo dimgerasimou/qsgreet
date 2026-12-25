@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# qsgreet --lock: lock the current session.
+#
+# The compositor keeps the screen locked when the locker dies, so if that
+# happens start it again (Hyprland needs misc.allow_session_lock_restore).
+
+share=${QSGREET_SHARE:-/usr/share/qsgreet}
+
+case $1 in
+--lock) ;;
+*)
+	echo "usage: qsgreet --lock" >&2
+	exit 2
+	;;
+esac
+
+# only one at a time; held until quickshell exits
+exec 9>"${XDG_RUNTIME_DIR:?}/qsgreet-lock"
+flock -n 9 || exit 0
+
+for try in 1 2 3 4 5; do
+	quickshell -p "$share/lock.qml"
+	rc=$?
+	# also when it unlocked before deleting them itself, or crashed
+	rm -rf "$XDG_RUNTIME_DIR/qsgreet-shots"
+	[ $rc -eq 0 ] && exit 0
+	export QSGREET_RELOCK=1
+	sleep 0.5
+done
+echo "qsgreet: the lock screen keeps failing, see the messages above" >&2
+exit 1

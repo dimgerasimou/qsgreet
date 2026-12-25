@@ -8,7 +8,8 @@ arch=(any)
 url="https://github.com/dimgerasimou/qsgreet"
 license=(GPL-3.0-or-later)
 depends=(greetd hyprland qt6-declarative quickshell ttf-nerd-fonts-symbols)
-optdepends=('qt6-multimedia: video backgrounds')
+optdepends=('qt6-multimedia: video backgrounds'
+            'grim: blurred desktop behind the lock screen')
 makedepends=(git qt6-shadertools)
 options=(!debug)
 provides=("$_pkgname=$pkgver")

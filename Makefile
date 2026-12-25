@@ -34,6 +34,7 @@ install: all
 	@install -Dm644 -t $(SHARE) src/*.qml
 	@install -Dm644 -t $(SHARE)/shaders $(SHADERS)
 	@install -Dm755 -t $(SHARE)/scripts src/scripts/*
+	@install -Dm755 -t $(DESTDIR)$(PREFIX)/bin bin/qsgreet
 	@install -Dm644 config/sysusers.conf $(SYSUSERS)
 	@[ -n "$(DESTDIR)" ] || systemd-sysusers $(SYSUSERS)
 	@install -Dm644 config/tmpfiles.conf $(TMPFILE)
@@ -52,7 +53,7 @@ install: all
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
-	@rm -rf $(SHARE) $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS)
+	@rm -rf $(SHARE) $(DESTDIR)$(PREFIX)/bin/qsgreet $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS)
 
 # Run it inside your own Hyprland session with the repo's config. Without
 # greetd, logging in is disabled; Esc on an empty password field quits.

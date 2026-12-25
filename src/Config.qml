@@ -2,6 +2,8 @@
 // Settings, read from /etc/qsgreet/config.json (or $QSGREET_CONFIG).
 // Every key is optional: anything missing falls back to the defaults below.
 // The file is watched, so edits show up without restarting.
+// The lock screen reads the same file, then ~/.config/qsgreet/lock.json for
+// what should be different there.
 pragma Singleton
 
 import QtQuick
@@ -13,15 +15,22 @@ Singleton {
 
     readonly property string path: Quickshell.env("QSGREET_CONFIG") || "/etc/qsgreet/config.json"
 
+    // This is the lock screen (lock.qml), not the greeter.
+    readonly property bool locker: Quickshell.env("QSGREET_LOCK") === "1"
+    readonly property string lockPath: !locker ? ""
+        : (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/qsgreet/lock.json"
+    property var _lock: ({})
+
     // Where the last user and session are remembered (created by the
     // tmpfiles rule, writable by the greeter user). Not configurable.
     readonly property string stateFile: "/var/cache/qsgreet/state"
 
     // True once the config and the theme have been read (or found missing).
     // Until then every value below is a default, e.g. an empty wallpaper.
-    readonly property bool loaded: _configLoaded && (_themeLoaded || themePath === "")
+    readonly property bool loaded: _configLoaded && (_themeLoaded || themePath === "") && (_lockLoaded || !locker)
     property bool _configLoaded: false
     property bool _themeLoaded: false
+    property bool _lockLoaded: false
 
     // Theme overlay (see "theme" below): the look keys it sets win over the
     // config, so another tool can restyle the greeter without touching /etc.
@@ -30,30 +39,47 @@ Singleton {
     property var theme: ({})
     readonly property bool _themeWallpaper: "wallpaper" in theme || "wallpapers" in theme
 
-    readonly property string layout: json.layout
-    readonly property string primary: json.primary
+    // what the lock screen's own file says, else the theme, else the config
+    function pick(key) {
+        return _lock[key] ?? theme[key] ?? json[key];
+    }
+
+    // The desktop, blurred, behind the lock screen. Anything can be on it,
+    // so the text is white over enough black to read it even on white.
+    readonly property bool desktop: locker && pick("background") === "desktop"
+
+    readonly property string layout: pick("layout")
+    readonly property list<string> styles: ["classic", "top", "corner", "stack", "panel"]
+    readonly property string style: styles.includes(pick("style")) ? pick("style") : "classic"
+    readonly property string primary: pick("primary")
     readonly property bool quietSession: json.quietSession
-    readonly property int idleTimeout: json.idleTimeout
-    readonly property bool showHostname: json.showHostname
-    readonly property bool showBattery: json.showBattery
-    readonly property string avatar: json.avatar
-    readonly property bool allowEmptyPassword: json.allowEmptyPassword
-    readonly property string wallpaper: theme.wallpaper ?? json.wallpaper
-    // a theme with its own wallpaper replaces the config's per-monitor ones
-    readonly property var wallpapers: _themeWallpaper ? (theme.wallpapers ?? {}) : json.wallpapers
-    readonly property string wallpaperFill: theme.wallpaperFill ?? json.wallpaperFill
-    readonly property real wallpaperBlur: theme.wallpaperBlur ?? json.wallpaperBlur
-    readonly property bool gradient: theme.gradient ?? json.gradient
-    readonly property real dim: theme.dim ?? json.dim
-    readonly property int blurMax: theme.blur ?? json.blur
-    readonly property int radius: theme.radius ?? json.radius
-    readonly property string font: theme.font ?? json.font
-    readonly property string iconFont: theme.iconFont ?? json.iconFont
-    readonly property string timeFormat: json.timeFormat
-    readonly property string dateFormat: json.dateFormat
+    readonly property int idleTimeout: pick("idleTimeout")
+    readonly property bool showHostname: pick("showHostname")
+    readonly property bool showBattery: pick("showBattery")
+    // only lock.json can show them on the lock screen: anyone could switch
+    // off a computer with work still open
+    readonly property bool showPower: locker ? (_lock.showPower ?? false) : json.showPower
+    readonly property string avatar: pick("avatar")
+    readonly property bool allowEmptyPassword: pick("allowEmptyPassword")
+    readonly property string wallpaper: pick("wallpaper")
+    // whoever sets a wallpaper also replaces the per-monitor ones below it
+    readonly property var wallpapers: "wallpaper" in _lock || "wallpapers" in _lock ? (_lock.wallpapers ?? {})
+        : _themeWallpaper ? (theme.wallpapers ?? {}) : json.wallpapers
+    readonly property string wallpaperFill: pick("wallpaperFill")
+    readonly property real wallpaperBlur: pick("wallpaperBlur")
+    readonly property bool gradient: pick("gradient")
+    readonly property real dim: desktop ? (_lock.dim ?? 0.55) : pick("dim")
+    readonly property int blurMax: pick("blur")
+    readonly property int radius: pick("radius")
+    readonly property real scale: Math.min(3, Math.max(0.3, pick("scale")))
+    readonly property string font: pick("font")
+    readonly property string iconFont: pick("iconFont")
+    readonly property string clock: pick("clock")
+    readonly property string timeFormat: pick("timeFormat")
+    readonly property string dateFormat: pick("dateFormat")
     readonly property var colors: {
         const c = json.colors;
-        const t = theme.colors ?? {};
+        const t = Object.assign({}, theme.colors, _lock.colors);
         return {
             background: t.background ?? c.background,
             surface: t.surface ?? c.surface,
@@ -63,8 +89,35 @@ Singleton {
             subtext: t.subtext ?? c.subtext,
             text: t.text ?? c.text,
             accent: t.accent ?? c.accent,
-            error: t.error ?? c.error
+            error: t.error ?? c.error,
+            fieldBox: t.field ?? c.field,
+            box: alpha(t.field ?? c.field, 0.6),
+            button: alpha(t.surface ?? c.surface, 0.45),
+            chip: "transparent"
         };
+    }
+
+    // The same for what sits on the wallpaper itself: text in "wallText",
+    // and boxes dark or light enough behind it to read on any picture.
+    readonly property color wallText: _lock.colors?.wallText || (desktop ? "#ffffff"
+        : theme.colors?.wallText || json.colors.wallText || colors.text)
+    readonly property color wallTint: _lock.colors?.wallTint || (desktop ? "#000000"
+        : theme.colors?.wallTint || json.colors.wallTint || colors.background)
+    readonly property var wallColors: {
+        const light = 0.299 * wallText.r + 0.587 * wallText.g + 0.114 * wallText.b > 0.5;
+        // with blur, Frost makes the background fit the text
+        const box = blurMax > 0 ? (light ? "#0dffffff" : "#40ffffff")
+                                : (light ? "#8c14141c" : "#d1ffffff");
+        return Object.assign({}, colors, {
+            text: wallText,
+            subtext: wallText,
+            muted: alpha(wallText, 0.9),
+            hover: light ? "#14141c" : "#ffffff",
+            fieldBox: box,
+            box: box,
+            button: box,
+            chip: box
+        });
     }
 
     // The wallpaper for one monitor: its entry in "wallpapers" (by output
@@ -111,7 +164,7 @@ Singleton {
 
         if (typeof t.colors === "object" && t.colors !== null) {
             out.colors = {};
-            for (const k of ["background", "surface", "field", "hover", "muted", "subtext", "text", "accent", "error"])
+            for (const k of ["background", "surface", "field", "hover", "muted", "subtext", "text", "accent", "error", "wallText", "wallTint"])
                 if (isColor(t.colors[k]))
                     out.colors[k] = t.colors[k];
         }
@@ -120,12 +173,17 @@ Singleton {
                 out[k] = t[k];
         if (["crop", "fit", "stretch"].includes(t.wallpaperFill))
             out.wallpaperFill = t.wallpaperFill;
+        if (styles.includes(t.style))
+            out.style = t.style;
+        if (["solid", "glass"].includes(t.clock))
+            out.clock = t.clock;
         if (typeof t.gradient === "boolean")
             out.gradient = t.gradient;
         num("dim", 0, 1);
         num("wallpaperBlur", 0, 1);
         num("blur", 0, 128);
         num("radius", 0, 64);
+        num("scale", 0.3, 3);
 
         const wall = themeFile(t.wallpaper);
         if (wall !== null)
@@ -177,6 +235,11 @@ Singleton {
             // "main": login form on the primary monitor only, clock on the
             // others. "mirror": the form on every monitor.
             property string layout: "main"
+            // Where things go: "classic" (a card in the middle), "top" (clock
+            // at the top, login at the bottom), "corner" (clock bottom left,
+            // login bottom right), "stack" (hours over minutes beside the
+            // login) or "panel" (everything on one panel on the left).
+            property string style: "classic"
             // Primary monitor: an output name ("DP-1") or part of its model
             // ("ULTRAGEAR"). Empty = the biggest monitor. Gets the keyboard
             // and the cursor.
@@ -190,6 +253,9 @@ Singleton {
             // bottom-left corner: machine name, battery (laptops only)
             property bool showHostname: true
             property bool showBattery: true
+            // the suspend, reboot and power off buttons (not on the lock
+            // screen, unless lock.json says so)
+            property bool showPower: true
             // users without a picture: "initial" (first letter on an accent
             // circle) or "icon" (an outline person)
             property string avatar: "initial"
@@ -201,6 +267,9 @@ Singleton {
             // Background: image, GIF/WebP or video (mp4, webm, mkv, mov);
             // must be readable by the greeter user. Empty = plain colour.
             property string wallpaper: ""
+            // Lock screen only: "wallpaper", or "desktop" for the blurred
+            // windows that were open.
+            property string background: "wallpaper"
             // per monitor, overriding "wallpaper": { "DP-1": "/path", ... };
             // keys are output names or part of the model, like "primary"
             property var wallpapers: ({})
@@ -212,12 +281,17 @@ Singleton {
             // with no wallpaper: a gradient from the colours below (true)
             // or the plain background colour (false)
             property bool gradient: true
-            property real dim: 0.3          // 0 = none, 1 = black
+            property real dim: 0.3          // 0 = none, 1 = only wallTint
             property int blur: 64           // blur strength behind the form
             property int radius: 18         // corner radius of the form
 
+            // size of everything: 0.9 = 10% smaller, 1.2 = 20% bigger
+            property real scale: 1
             property string font: "sans-serif"
             property string iconFont: "Symbols Nerd Font"
+            // the clock and date on the wallpaper: "solid", or "glass" with
+            // the blurred wallpaper showing through
+            property string clock: "solid"
             property string timeFormat: "HH:mm"         // Qt date/time format
             property string dateFormat: "dddd d MMMM"
 
@@ -237,6 +311,10 @@ Singleton {
                 property string text: "#cdd6f4"
                 property string accent: "#89b4fa"
                 property string error: "#f38ba8"
+                // text on the wallpaper, and the colour "dim" lays over
+                // it; empty = text and background
+                property string wallText: ""
+                property string wallTint: ""
             }
         }
     }
@@ -254,6 +332,27 @@ Singleton {
         onLoadFailed: {
             root.theme = ({});
             root._themeLoaded = true;
+        }
+    }
+
+    FileView {
+        path: root.lockPath
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root._lock = JSON.parse(text()) ?? {};
+            } catch (e) {
+                console.warn(`qsgreet: ignoring ${root.lockPath}: ${e}`);
+                root._lock = {};
+            }
+            root._lockLoaded = true;
+        }
+        onLoadFailed: {
+            root._lock = {};
+            root._lockLoaded = true;
         }
     }
 }

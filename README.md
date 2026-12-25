@@ -16,6 +16,9 @@ monitors **just work**.
 - Wallpapers can be still images, animated GIF/WebP or looping videos (mp4, webm, mkv),
 and everything fades in together once the wallpaper is ready.
 
+- It is also a lock screen: `qsgreet --lock` locks your session with the same look,
+over the wallpaper or your blurred desktop.
+
 - There is a single config file, where wallpaper, blur, fonts, clock format and colours live,
 in `/etc/qsgreet/config.json`, and applies edits live.
 
@@ -84,31 +87,89 @@ over what's new.
 | Key | Default | |
 |---|---|---|
 | `layout` | `"main"` | `"main"`: form on the primary monitor only. `"mirror"`: form on every monitor (typing still goes to the primary) |
+| `style` | `"classic"` | how the screen is arranged, see [Styles](#styles): `"classic"`, `"top"`, `"corner"`, `"stack"` or `"panel"` |
 | `primary` | `""` | output name (`"DP-1"`) or part of the monitor model (`"ULTRAGEAR"`); empty = the biggest monitor. Gets the keyboard and the cursor |
 | `quietSession` | `true` | send the session's console output to `/dev/null` so it doesn't flash on screen |
 | `showHostname` | `true` | show the machine's name in the bottom-left corner |
 | `showBattery` | `true` | show the battery next to it (only on machines with one) |
+| `showPower` | `true` | show the suspend, reboot and power off buttons. The lock screen hides them unless `lock.json` sets this to `true` |
 | `avatar` | `"initial"` | users without a picture: `"initial"` (first letter on an accent circle) or `"icon"` (an outline person) |
 | `allowEmptyPassword` | `false` | let Enter log in with an empty password, for users without one (off, because a stray Enter counts as a failed attempt for faillock) |
 | `idleTimeout` | `300` | seconds without input before the monitors turn off (any key or mouse move wakes them, and clears the password), `0` = never |
 | `wallpaper` | `""` | image, GIF/WebP or video readable by the `greeter` user, empty = see `gradient`. Videos need QtMultimedia (`qt6-multimedia`) |
+| `background` | `"wallpaper"` | lock screen only: `"wallpaper"`, or `"desktop"` for the windows you had open, blurred |
 | `wallpapers` | `{}` | per-monitor wallpapers, overriding `wallpaper`: `{ "DP-1": "/path", "ULTRAGEAR": "/path" }` (output name or part of the model) |
 | `wallpaperFill` | `"crop"` | `"crop"` (fill the screen), `"fit"` (whole picture, borders in the `background` colour) or `"stretch"` |
 | `wallpaperBlur` | `0` | blur the wallpaper itself, 0 to 1 (`blur` is only behind the form) |
 | `gradient` | `true` | with no wallpaper, draw a soft gradient from the theme colours; `false` = plain `background` colour |
-| `dim` | `0.3` | darken the wallpaper, 0 to 1 |
-| `blur` | `64` | blur strength behind the form |
+| `dim` | `0.3` | how much `wallTint` covers the wallpaper, 0 to 1 |
+| `blur` | `64` | blur strength behind the form, its fields and the buttons; `0` = off |
 | `radius` | `18` | corner radius of the form |
+| `scale` | `1` | size of everything on the screen: `0.9` is 10% smaller |
 | `font` | `"sans-serif"` | any fontconfig name |
 | `iconFont` | `"Symbols Nerd Font"` | font for the icons |
+| `clock` | `"solid"` | `"glass"` lets the blurred wallpaper show through the clock and date (not in the `"panel"` style) |
 | `timeFormat` | `"HH:mm"` | [Qt date/time format](https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method) |
 | `dateFormat` | `"dddd d MMMM"` | |
-| `colors` | Catppuccin Mocha | `background`, `surface`, `field`, `hover`, `muted`, `subtext`, `text`, `accent`, `error` |
+| `colors` | Catppuccin Mocha | `background`, `surface`, `field`, `hover`, `muted`, `subtext`, `text`, `accent`, `error`, and for what sits directly on the wallpaper `wallText` (empty = `text`) and `wallTint` (empty = `background`) |
 | `theme` | `"/var/lib/qsgreet/theme/theme.json"` | theme overlay written by another tool, see [Theming](#theming); `""` = off |
 
 The greeter runs as the `greeter` user, which usually can't read your home
 folder: keep the wallpaper and fonts in system locations
 (`/usr/share/backgrounds`, `/usr/share/fonts`).
+
+### Styles
+
+| `style` | |
+|---|---|
+| `"classic"` | the clock above a centred card |
+| `"top"` | the clock at the top, the form at the bottom |
+| `"corner"` | a big clock bottom left, the form bottom right |
+| `"stack"` | hours over minutes, with the form beside them |
+| `"panel"` | everything in a panel on the left |
+
+If the clock is hard to read on a wallpaper, change `wallText` and `wallTint`,
+or raise `dim`. A light theme on a dark wallpaper usually needs a light
+`wallText` and a dark `wallTint`.
+
+## Lock screen
+
+```sh
+qsgreet --lock
+```
+
+It locks the session through the compositor (`ext-session-lock`) and checks
+your password with PAM's `login` service. Enter, Esc and the layouts work as
+in the greeter; there is no session to pick, and only your own user.
+
+It reads the greeter's config and theme. To make something different on the
+lock screen, put just those keys in `~/.config/qsgreet/lock.json`, which wins
+over both:
+
+```json
+{
+  "background": "desktop",
+  "idleTimeout": 30
+}
+```
+
+`"desktop"` needs [grim](https://gitlab.freedesktop.org/emersion/grim). The
+text is white over a black tint there, readable whatever is on the screen;
+change it with `dim`, `wallText` and `wallTint` in `lock.json`.
+
+With `hypridle`:
+
+```ini
+general {
+    lock_cmd = qsgreet --lock
+    before_sleep_cmd = loginctl lock-session
+    inhibit_sleep = 3    # wait for the lock before sleeping
+}
+```
+
+If the locker crashes the screen stays locked and it starts again. Hyprland
+only lets it back in with `misc.allow_session_lock_restore = true`, so set
+that in your own Hyprland config. Without it, unlocking takes another TTY.
 
 ## Theming
 
@@ -132,7 +193,8 @@ over the config. Everything is optional:
 
 ```json
 {
-  "colors": { "accent": "#89b4fa", "surface": "#1e1e2e" },
+  "style": "top",
+  "colors": { "accent": "#89b4fa", "surface": "#1e1e2e", "wallText": "#ffffff" },
   "wallpaper": "wallpaper.jpg",
   "wallpapers": { "DP-1": "wide.png" },
   "wallpaperFill": "crop",
@@ -141,8 +203,10 @@ over the config. Everything is optional:
   "dim": 0.3,
   "blur": 64,
   "radius": 18,
+  "scale": 1,
   "font": "Inter",
-  "iconFont": "Symbols Nerd Font"
+  "iconFont": "Symbols Nerd Font",
+  "clock": "solid"
 }
 ```
 

@@ -1,12 +1,15 @@
 {
   "layout": "main",
+  "style": "classic",
   "primary": "",
   "quietSession": true,
   "idleTimeout": 300,
   "showHostname": true,
   "showBattery": true,
+  "showPower": true,
   "avatar": "initial",
   "allowEmptyPassword": false,
+  "background": "wallpaper",
   "wallpaper": "",
   "wallpapers": {},
   "wallpaperFill": "crop",
@@ -15,8 +18,10 @@
   "dim": 0.3,
   "blur": 64,
   "radius": 18,
+  "scale": 1,
   "font": "sans-serif",
   "iconFont": "Symbols Nerd Font",
+  "clock": "solid",
   "timeFormat": "HH:mm",
   "dateFormat": "dddd d MMMM",
   "theme": "/var/lib/qsgreet/theme/theme.json",
@@ -29,6 +34,8 @@
     "subtext": "#a6adc8",
     "text": "#cdd6f4",
     "accent": "#89b4fa",
-    "error": "#f38ba8"
+    "error": "#f38ba8",
+    "wallText": "",
+    "wallTint": ""
   }
 }

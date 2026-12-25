@@ -25,8 +25,17 @@ Item {
         color: Config.colors.accent
         visible: !root.hasIcon && Config.avatar !== "icon"
 
+        // centred by its shape, not by the space the font leaves around it
+        TextMetrics {
+            id: shape
+            font: initial.font
+            text: initial.text
+        }
+
         Text {
+            id: initial
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: width / 2 - shape.tightBoundingRect.x - shape.tightBoundingRect.width / 2
             text: (root.user?.name ?? "?").charAt(0).toUpperCase()
             color: Config.colors.surface
             font.family: Config.font

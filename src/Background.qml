@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wallpaper: a still image, an animated GIF/WebP or a looping video,
+// or the desktop as it was before locking;
 // picked by the file extension; with no wallpaper, the theme gradient (if
 // "gradient" is on) or nothing (the window's plain colour). Each kind lives
 // in its own file and is loaded only when used, so video support
@@ -18,7 +19,12 @@ Item {
     // the monitor (a Quickshell screen), to pick its own wallpaper
     required property var monitor
 
-    readonly property string path: Config.wallpaperFor(monitor)
+    // how far the greeter has faded in; blurs the desktop picture
+    property real reveal: 1
+
+    // the desktop before locking (see Shots), or the wallpaper
+    readonly property string shot: Shots.files[monitor?.name] ?? ""
+    readonly property string path: shot || Config.wallpaperFor(monitor)
     readonly property string kind: kindOf(path)
     // what to load; reloads whenever it changes
     readonly property string key: kindOf(path) + ":" + path
@@ -28,6 +34,7 @@ Item {
     // the config is read: the real wallpaper may still be on its way.
     function kindOf(p) {
         return p === "" ? (Config.loaded && Config.gradient ? "gradient" : "none")
+             : p === shot ? "desktop"
              : /\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(p) ? "video"
              : /\.(gif|webp)$/i.test(p) ? "animated"
              : "image";
@@ -43,7 +50,7 @@ Item {
     // "wallpaperBlur": the loaded wallpaper blurred as a whole. It is made
     // a little bigger than the screen, so the blur's soft, darker edges
     // fall outside it.
-    readonly property real blurAmount: kind === "gradient" || kind === "none" ? 0 : Config.wallpaperBlur
+    readonly property real blurAmount: ["gradient", "none", "desktop"].includes(kind) ? 0 : Config.wallpaperBlur
 
     Loader {
         id: loader
@@ -65,6 +72,7 @@ Item {
 
     function load() {
         const file = ({
+            desktop: "DesktopBackground.qml",
             video: "VideoBackground.qml",
             animated: "AnimatedBackground.qml",
             image: "ImageBackground.qml",
@@ -74,6 +82,13 @@ Item {
             loader.setSource(file, { pixelWidth: pixelWidth, pixelHeight: pixelHeight, path: path });
         else
             loader.source = "";
+    }
+
+    Binding {
+        target: loader.item
+        when: root.kind === "desktop" && loader.item !== null
+        property: "reveal"
+        value: root.reveal
     }
 
     onKeyChanged: load()

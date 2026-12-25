@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# shots DIR OUTPUT...: a picture of each monitor as DIR/OUTPUT.ppm. Prints
+# the names of the ones that worked.
+dir=$1
+shift
+umask 077
+rm -rf "$dir"
+mkdir "$dir" || exit
+for output; do
+    grim -t ppm -o "$output" "$dir/$output.ppm" 2>/dev/null && printf '%s\n' "$output" &
+done
+wait

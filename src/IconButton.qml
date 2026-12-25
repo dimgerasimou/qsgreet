@@ -13,6 +13,8 @@ Rectangle {
     property bool outlined: false
     property bool danger: false
     property string tip: ""
+    property bool tipBelow: false
+    property var colors: Config.colors
     signal clicked()
 
     readonly property color tint: danger ? Config.colors.error : Config.colors.accent
@@ -22,16 +24,18 @@ Rectangle {
     height: size
     radius: size / 2
     color: mouse.pressed ? Config.alpha(tint, 0.35)
-         : hovered ? (danger ? Config.alpha(tint, 0.2) : Config.alpha(Config.colors.hover, 0.8))
-         : outlined ? Config.alpha(Config.colors.surface, 0.45)
+         : hovered ? (danger ? Config.alpha(tint, 0.2) : Config.alpha(colors.hover, 0.8))
+         : outlined ? colors.button
          : "transparent"
     border.width: outlined ? 2 : 0
-    border.color: hovered ? tint : Config.alpha(Config.colors.subtext, 0.35)
+    border.color: hovered ? tint : Config.alpha(colors.subtext, 0.35)
+
+    Frost { backdrop: button.outlined ? button.colors.frost ?? null : null }
 
     Text {
         anchors.centerIn: parent
         text: button.icon
-        color: button.hovered ? button.tint : Config.colors.text
+        color: button.hovered ? button.tint : button.colors.text
         font.family: Config.iconFont
         font.pixelSize: button.size * 0.45
     }
@@ -44,13 +48,12 @@ Rectangle {
         onClicked: button.clicked()
     }
 
-    // label above the button
+    // label above (or below) the button
     Rectangle {
         visible: button.tip !== ""
         opacity: button.hovered ? 1 : 0
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.top
-        anchors.bottomMargin: 8
+        y: button.tipBelow ? parent.height + 8 : -height - 8
         width: label.implicitWidth + 20
         height: label.implicitHeight + 10
         radius: height / 2

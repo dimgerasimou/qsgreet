@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The login itself: user/session choice, greetd conversation, remembering.
+// On the lock screen PAM checks the password instead of greetd.
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
+import Quickshell.Services.Pam
 
 Singleton {
     id: root
@@ -26,7 +28,9 @@ Singleton {
     // off: the greeter's compositor starts with a fresh keyboard state.
     property bool capsLock: false
     // false when run outside greetd (preview from your own session)
-    readonly property bool available: Greetd.available
+    readonly property bool available: Greetd.available || Config.locker
+    // the lock screen's password was right, and it has faded out
+    property bool unlocked: false
 
     signal failed()
 
@@ -46,8 +50,30 @@ Singleton {
             sessionIndex = (sessionIndex + step + Sessions.list.length) % Sessions.list.length;
     }
 
+    // Qt has no way to ask for the Caps Lock state, so guess it from the
+    // keys: a letter whose case doesn't match Shift means Caps Lock is on.
+    // The Caps Lock key itself flips the guess until the next letter.
+    function guessCapsLock(event) {
+        if (event.key === Qt.Key_CapsLock) {
+            capsLock = !capsLock;
+            return;
+        }
+        const t = event.text;
+        if (t.length !== 1 || t.toLowerCase() === t.toUpperCase())
+            return;  // not a letter
+        const upper = t !== t.toLowerCase();
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        capsLock = upper !== shift;
+    }
+
+    // log in (or unlock) with what has been typed
+    function submit() {
+        if (input !== "" || Config.allowEmptyPassword)
+            login(input);
+    }
+
     function login(password) {
-        if (busy || !user || !session)
+        if (busy || leaving || !user || !(session || Config.locker))
             return;
         if (!available) {
             message = "Preview: greetd isn't running";
@@ -57,6 +83,10 @@ Singleton {
         message = "";
         _password = password;
         _answered = false;
+        if (Config.locker) {
+            pam.start();
+            return;
+        }
         Greetd.createSession(user.login);
     }
 
@@ -83,6 +113,44 @@ Singleton {
         if (Config.quietSession)
             cmd.push(">/dev/null", "2>&1");
         Greetd.launch(cmd, ["XDG_SESSION_TYPE=wayland"]);
+    }
+
+    // "login" is the PAM service every system has, and it checks the user
+    // running this
+    PamContext {
+        id: pam
+        config: "login"
+
+        property string info: ""
+
+        onActiveChanged: if (active) info = ""
+
+        onPamMessage: {
+            if (!responseRequired) {
+                info = message;
+            } else if (root._answered) {
+                // a second prompt: not handled here
+                abort();
+                root._fail(message);
+            } else {
+                root._answered = true;
+                respond(root._password);
+                root._password = "";
+            }
+        }
+
+        onCompleted: result => {
+            if (result === PamResult.Success) {
+                root.input = "";
+                root.leaving = true;
+                launchDelay.start();
+            } else {
+                // e.g. "The account is locked due to 3 failed logins."
+                root._fail(info || "Wrong password");
+            }
+        }
+
+        onError: error => root._fail(PamError.toString(error))
     }
 
     Connections {
@@ -119,11 +187,16 @@ Singleton {
         }
     }
 
-    // a little longer than the windows' fade (GreeterWindow, 250 ms)
+    // a little longer than the windows' fade (Greeter, 250 ms)
     Timer {
         id: launchDelay
         interval: 300
-        onTriggered: root._launch()
+        onTriggered: {
+            if (Config.locker)
+                root.unlocked = true;
+            else
+                root._launch();
+        }
     }
 
     // One "login<TAB>session name" line per user who has logged in, the
