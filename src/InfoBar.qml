@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Row {
     id: root
@@ -40,7 +41,7 @@ Row {
     Timer {
         interval: 30000
         repeat: true
-        running: Config.showBattery
+        running: Config.options.info.includes("battery")
         onTriggered: batteryProc.running = true
     }
 
@@ -57,9 +58,9 @@ Row {
         radius: height / 2
         color: root.colors.chip
         border.width: padding ? 1 : 0
-        border.color: Config.alpha(root.colors.subtext, 0.25)
+        border.color: Qt.alpha(root.colors.subtext, 0.25)
 
-        Frost { backdrop: root.colors.frost ?? null }
+        Frost { colors: root.colors }
 
         Row {
             id: row
@@ -70,7 +71,7 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 text: icon
                 color: tint
-                font.family: Config.iconFont
+                font.family: Config.options.icon_font
                 font.pixelSize: 20
             }
 
@@ -78,20 +79,20 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 text: label
                 color: root.colors.subtext
-                font.family: Config.font
+                font.family: Config.options.font
                 font.pixelSize: 16
             }
         }
     }
 
     Entry {
-        visible: Config.showHostname && root.hostname !== ""
+        visible: Config.options.info.includes("hostname") && root.hostname !== ""
         icon: "󰌢"
         label: root.hostname
     }
 
     Entry {
-        visible: Config.showBattery && root.battery >= 0
+        visible: Config.options.info.includes("battery") && root.battery >= 0
         icon: root.charging ? "󰂄"
             : root.levels[Math.max(0, Math.min(9, Math.ceil(root.battery / 10) - 1))]
         label: root.battery + "%"

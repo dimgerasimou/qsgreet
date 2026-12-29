@@ -1,9 +1,8 @@
 # makepkg output
-packaging/arch/src/
-packaging/arch/pkg/
-packaging/arch/qsgreet/
-packaging/arch/*.pkg.tar.*
-packaging/arch/*.log
+*.pkg.tar.*
+/arch/src/
+/arch/pkg/
+/aur/*/
 
 # compiled shaders (make)
 src/shaders/*.qsb

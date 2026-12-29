@@ -17,7 +17,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     // Black, like the compositor behind it (misc.background_color in
     // hyprland.lua): the greeter fades in from black and out to black, so
-    // there is no flash of another colour on the way in or out.
+    // there is no flash of another color on the way in or out.
     color: "black"
 
     WlrLayershell.layer: WlrLayer.Overlay

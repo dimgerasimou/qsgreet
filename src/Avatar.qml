@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A user's picture in a circle. Without one (or when it fails to load):
-// the first letter of their name on an accent circle ("avatar": "initial")
-// or an outline person icon ("avatar": "icon").
+// the first letter of their name on an accent circle
+// or an outline person icon.
 
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
+import qs.config
 
 Item {
     id: root
@@ -23,7 +24,7 @@ Item {
         anchors.fill: parent
         radius: width / 2
         color: Config.colors.accent
-        visible: !root.hasIcon && Config.avatar !== "icon"
+        visible: !root.hasIcon && Config.options.form.avatar !== "icon"
 
         // centred by its shape, not by the space the font leaves around it
         TextMetrics {
@@ -37,8 +38,8 @@ Item {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: width / 2 - shape.tightBoundingRect.x - shape.tightBoundingRect.width / 2
             text: (root.user?.name ?? "?").charAt(0).toUpperCase()
-            color: Config.colors.surface
-            font.family: Config.font
+            color: Config.colors.background
+            font.family: Config.options.font
             font.pixelSize: Math.round(root.size * 0.45)
             font.weight: Font.Bold
         }
@@ -47,7 +48,7 @@ Item {
     // Head and shoulders, drawn from the "user" icon of Tabler Icons (MIT).
     Shape {
         anchors.fill: parent
-        visible: !root.hasIcon && Config.avatar === "icon"
+        visible: !root.hasIcon && Config.options.form.avatar === "icon"
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

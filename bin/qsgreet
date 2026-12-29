@@ -1,32 +1,76 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# qsgreet --lock: lock the current session.
-#
-# The compositor keeps the screen locked when the locker dies, so if that
-# happens start it again (Hyprland needs misc.allow_session_lock_restore).
+# Locks the session, and helps with the settings.
 
 share=${QSGREET_SHARE:-/usr/share/qsgreet}
 
-case $1 in
---lock) ;;
+usage() {
+	cat <<'END'
+usage: qsgreet lock                    lock the session
+       qsgreet preview [greeter|lock]  look at a screen; Esc closes it
+       qsgreet check                   list mistakes in the settings
+       qsgreet options [greeter|lock|theme]
+                                       list every option
+END
+}
+
+# The compositor keeps the screen locked when the locker dies, so if that
+# happens start it again (Hyprland needs misc.allow_session_lock_restore).
+lock() {
+	# only one at a time; held until quickshell exits
+	exec 9>"${XDG_RUNTIME_DIR:?}/qsgreet-lock"
+	flock -n 9 || exit 0
+
+	for try in 1 2 3 4 5; do
+		quickshell -p "$share/lock.qml"
+		rc=$?
+		# also when it unlocked before deleting them itself, or crashed
+		rm -rf "$XDG_RUNTIME_DIR/qsgreet-shots"
+		[ $rc -eq 0 ] && exit 0
+		export QSGREET_RELOCK=1
+		sleep 0.5
+	done
+	echo "qsgreet: the lock screen keeps failing, see the messages above" >&2
+	exit 1
+}
+
+case "${1-} ${2-}" in
+'lock ')
+	lock
+	;;
+'preview ' | 'preview greeter')
+	QSGREET_PREVIEW=1 exec quickshell -p "$share/shell.qml"
+	;;
+'preview lock')
+	QSGREET_PREVIEW=1 QSGREET_LOCK=1 exec quickshell -p "$share/shell.qml"
+	;;
+'check ')
+	told=$(quickshell --no-color -p "$share/check.qml" 2>&1) || :
+	mistakes=$(printf '%s\n' "$told" | sed -n 's/^ *[A-Z]* qml: //p')
+	case $mistakes in
+	checked)
+		;;
+	*checked)
+		printf '%s\n' "${mistakes%?checked}"
+		exit 1
+		;;
+	*)
+		printf '%s\n' "$told" >&2
+		exit 1
+		;;
+	esac
+	;;
+'options ')
+	cat "$share"/examples/*.toml
+	;;
+'options greeter' | 'options lock' | 'options theme')
+	cat "$share/examples/$2.toml"
+	;;
+' ' | '-h ' | '--help ' | 'help ')
+	usage
+	;;
 *)
-	echo "usage: qsgreet --lock" >&2
+	usage >&2
 	exit 2
 	;;
 esac
-
-# only one at a time; held until quickshell exits
-exec 9>"${XDG_RUNTIME_DIR:?}/qsgreet-lock"
-flock -n 9 || exit 0
-
-for try in 1 2 3 4 5; do
-	quickshell -p "$share/lock.qml"
-	rc=$?
-	# also when it unlocked before deleting them itself, or crashed
-	rm -rf "$XDG_RUNTIME_DIR/qsgreet-shots"
-	[ $rc -eq 0 ] && exit 0
-	export QSGREET_RELOCK=1
-	sleep 0.5
-done
-echo "qsgreet: the lock screen keeps failing, see the messages above" >&2
-exit 1

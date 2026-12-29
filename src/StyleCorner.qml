@@ -5,9 +5,10 @@ import QtQuick
 
 Style {
     id: root
+    clockArea: Qt.rect(3, 66, 38, 30)
 
     Clock {
-        frost: root.frost
+        colors: root.wallColors
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.leftMargin: 64 * root.unit
@@ -63,7 +64,7 @@ Style {
     }
 
     PowerButtons {
-        visible: root.showForm && Config.showPower
+        visible: root.showForm
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 32

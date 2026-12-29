@@ -4,6 +4,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 
 Rectangle {
     id: combo
@@ -22,13 +23,13 @@ Rectangle {
     implicitWidth: row.implicitWidth + 30
     implicitHeight: compact ? 40 : 48
     radius: compact ? height / 2 : 14
-    color: comboMouse.containsMouse ? Config.alpha(colors.hover, 0.8) : colors.box
+    color: comboMouse.containsMouse ? Qt.alpha(colors.surface, 0.8) : colors.box
     border.width: 1
-    border.color: form.sessionsOpen ? colors.accent : Config.alpha(colors.subtext, 0.25)
+    border.color: form.sessionsOpen ? colors.accent : Qt.alpha(colors.subtext, 0.25)
 
     Behavior on color { ColorAnimation { duration: 120 } }
 
-    Frost { backdrop: combo.colors.frost ?? null }
+    Frost { colors: combo.colors }
 
     // While the list is open, any press outside it (also on a button or the
     // password field) closes it. The press isn't used up: it still reaches
@@ -60,7 +61,7 @@ Rectangle {
         Text {
             text: "󰍹"
             color: combo.colors.subtext
-            font.family: Config.iconFont
+            font.family: Config.options.icon_font
             font.pixelSize: 18
         }
 
@@ -69,7 +70,7 @@ Rectangle {
             text: Auth.session?.name ?? "No sessions"
             elide: Text.ElideRight
             color: combo.colors.text
-            font.family: Config.font
+            font.family: Config.options.font
             font.pixelSize: 16
         }
 
@@ -77,7 +78,7 @@ Rectangle {
             visible: combo.canOpen
             text: "󰅀"
             color: combo.colors.subtext
-            font.family: Config.iconFont
+            font.family: Config.options.icon_font
             font.pixelSize: 18
             rotation: combo.form.sessionsOpen ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: 150 } }
@@ -117,9 +118,9 @@ Rectangle {
         width: Math.max(combo.width, 220)
         height: list.contentHeight + 12
         radius: 14
-        color: Config.alpha(Config.colors.surface, 0.97)
+        color: Qt.alpha(Config.colors.background, 0.97)
         border.width: 1
-        border.color: Config.alpha(Config.colors.accent, 0.6)
+        border.color: Qt.alpha(Config.colors.accent, 0.6)
 
         Behavior on opacity { NumberAnimation { duration: 120 } }
 
@@ -139,8 +140,8 @@ Rectangle {
                 width: ListView.view.width
                 height: 40
                 radius: popup.radius - 6
-                color: current ? Config.alpha(Config.colors.accent, 0.25)
-                     : itemMouse.containsMouse ? Config.alpha(Config.colors.hover, 0.8)
+                color: current ? Qt.alpha(Config.colors.accent, 0.25)
+                     : itemMouse.containsMouse ? Qt.alpha(Config.colors.surface, 0.8)
                      : "transparent"
 
                 Text {
@@ -151,7 +152,7 @@ Rectangle {
                     text: modelData.name
                     elide: Text.ElideRight
                     color: current ? Config.colors.accent : Config.colors.text
-                    font.family: Config.font
+                    font.family: Config.options.font
                     font.pixelSize: 15
                 }
 

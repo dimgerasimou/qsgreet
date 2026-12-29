@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A round button with a Nerd Font glyph. "outlined" gives it a ring and a
-// faint fill (the power buttons), "danger" makes it turn the error colour
+// faint fill (the power buttons), "danger" makes it turn the error color
 // (instead of the accent) on hover, and "tip" shows a label above it on hover.
 
 import QtQuick
+import qs.config
 
 Rectangle {
     id: button
@@ -23,20 +24,23 @@ Rectangle {
     width: size
     height: size
     radius: size / 2
-    color: mouse.pressed ? Config.alpha(tint, 0.35)
-         : hovered ? (danger ? Config.alpha(tint, 0.2) : Config.alpha(colors.hover, 0.8))
+    color: mouse.pressed ? Qt.alpha(tint, 0.35)
+         : hovered ? (danger ? Qt.alpha(tint, 0.2) : Qt.alpha(colors.surface, 0.8))
          : outlined ? colors.button
          : "transparent"
     border.width: outlined ? 2 : 0
-    border.color: hovered ? tint : Config.alpha(colors.subtext, 0.35)
+    border.color: hovered ? tint : Qt.alpha(colors.subtext, 0.35)
 
-    Frost { backdrop: button.outlined ? button.colors.frost ?? null : null }
+    Frost {
+        colors: button.colors
+        wanted: button.outlined
+    }
 
     Text {
         anchors.centerIn: parent
         text: button.icon
         color: button.hovered ? button.tint : button.colors.text
-        font.family: Config.iconFont
+        font.family: Config.options.icon_font
         font.pixelSize: button.size * 0.45
     }
 
@@ -57,7 +61,7 @@ Rectangle {
         width: label.implicitWidth + 20
         height: label.implicitHeight + 10
         radius: height / 2
-        color: Config.alpha(Config.colors.surface, 0.9)
+        color: Qt.alpha(Config.colors.background, 0.9)
 
         Behavior on opacity { NumberAnimation { duration: 120 } }
 
@@ -66,7 +70,7 @@ Rectangle {
             anchors.centerIn: parent
             text: button.tip
             color: Config.colors.text
-            font.family: Config.font
+            font.family: Config.options.font
             font.pixelSize: 13
         }
     }

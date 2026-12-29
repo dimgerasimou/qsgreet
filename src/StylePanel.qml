@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Everything on one panel on the left, in the theme's own colours. On the
+// Everything on one panel on the left, in the theme's own colors. On the
 // other monitors only a small one with the clock.
 
 import QtQuick
+import qs.config
 
 Style {
     id: root
@@ -30,7 +31,6 @@ Style {
             id: clock
             x: 40
             y: 28
-            color: Config.colors.text
             align: Text.AlignLeft
             size: 124
         }
@@ -70,7 +70,7 @@ Style {
 
         PowerButtons {
             id: power
-            visible: root.showForm && Config.showPower
+            visible: root.showForm
             anchors.right: parent.right
             anchors.rightMargin: 40
             anchors.bottom: parent.bottom

@@ -63,7 +63,7 @@ hl.bind("switch:off:Lid Switch", update_panel, { locked = true })
 --     faded in, and hides it again when you log in.
 --   no_hardware_cursors: draw the cursor in software. A hardware cursor on
 --     a monitor driven by the other GPU (Optimus laptops) can show up with
---     a box of wrong colour around it.
+--     a box of wrong color around it.
 --   hide_on_key_press: typing hides it, moving the mouse brings it back.
 --   background_color: black, so the screen is black before the greeter
 --     fades in and after it fades out (the default is dark grey).
@@ -79,7 +79,7 @@ hl.config({
 hl.layer_rule({ name = "qsgreet-in", match = { namespace = "^qsgreet$" }, animation = "fade" })
 
 hl.on("hyprland.start", function()
-    -- A theme switcher can name a cursor theme next to theme.json; it has to
+    -- A theme switcher can name a cursor theme next to theme.toml; it has to
     -- be installed system-wide. Without the file the system default is used.
     local f = io.open("/var/lib/qsgreet/theme/cursor")
     if f then

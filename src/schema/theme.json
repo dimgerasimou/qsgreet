@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "theme.toml",
+  "file": "/var/lib/qsgreet/theme/theme.toml",
+  "description": "Colors, as #rrggbb, and the wallpaper, for both the login screen and the lock screen. A theme tool can write this file; the defaults are Catppuccin Mocha.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "picture": { "type": "string", "pattern": "^([^/.][^/]*)?$", "examples": ["wallpaper.jpg"] }
+  },
+  "properties": {
+    "background": {
+      "$ref": "#/definitions/color",
+      "default": "#1e1e2e",
+      "description": "Behind the password, and what the gradient is made of."
+    },
+    "surface": {
+      "$ref": "#/definitions/color",
+      "default": "#45475a",
+      "description": "What the mouse is on."
+    },
+    "text": {
+      "$ref": "#/definitions/color",
+      "default": "#cdd6f4",
+      "description": "Text and icons."
+    },
+    "accent": {
+      "$ref": "#/definitions/color",
+      "default": "#89b4fa",
+      "description": "What stands out."
+    },
+    "error": {
+      "$ref": "#/definitions/color",
+      "default": "#f38ba8",
+      "description": "A wrong password, or an empty battery."
+    },
+    "wallpaper": {
+      "$ref": "#/definitions/picture",
+      "default": "",
+      "description": "The name of a picture or video in the same folder as this file."
+    },
+    "wallpapers": {
+      "type": "object",
+      "description": "Another one for one monitor, as \"monitor\" = \"name\". The monitor is a name such as DP-1, or part of the model.",
+      "additionalProperties": { "$ref": "#/definitions/picture" },
+      "default": {
+
+      },
+      "examples": [{"DP-1": "wide.jpg"}]
+    }
+  }
+}

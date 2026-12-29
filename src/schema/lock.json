@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "lock.toml",
+  "name": "Lock screen",
+  "icon": "lock",
+  "file": "~/.config/qsgreet/lock.toml",
+  "description": "The lock screen of qsgreet, which `qsgreet lock` shows.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "style": {
+      "type": "string",
+      "enum": ["classic", "top", "corner", "stack", "panel"],
+      "default": "classic",
+      "description": "classic is a card in the middle with the clock over it. top has the clock at the top and the password at the bottom, corner has them in two corners, stack puts the hours over the minutes beside the password, and panel has everything on one panel at the left."
+    },
+    "monitor": {
+      "type": "string",
+      "default": "auto",
+      "description": "The main monitor, which has the password: a name such as \"DP-1\", or part of the model. auto is the biggest one."
+    },
+    "info": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["hostname", "battery"] },
+      "default": ["hostname", "battery"],
+      "description": "What it tells about the computer. The battery only shows if there is one."
+    },
+    "buttons": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["firmware", "suspend", "reboot", "shutdown"] },
+      "ordered": true,
+      "default": [],
+      "description": "Which buttons, in order: firmware restarts into the settings of the mainboard, and there are suspend, reboot and shutdown. None by default, because anyone could turn off a computer with work still open."
+    },
+    "screen_off": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600,
+      "step": 10,
+      "default": 300,
+      "description": "Seconds without a key or the mouse until the monitors turn off; 0 is never."
+    },
+    "font": {
+      "type": "string",
+      "default": "sans-serif",
+      "description": "Font of all text."
+    },
+    "icon_font": {
+      "type": "string",
+      "default": "Symbols Nerd Font",
+      "description": "A Nerd Font, for the icons."
+    },
+    "scale": {
+      "type": "number",
+      "minimum": 0.3,
+      "maximum": 3,
+      "step": 0.05,
+      "default": 1,
+      "description": "Size of everything: 0.9 is 10% smaller, 1.2 is 20% bigger."
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "look": {
+          "type": "string",
+          "enum": ["solid", "glass"],
+          "default": "solid",
+          "description": "glass lets the blurred wallpaper show through; not in the panel style."
+        },
+        "time": {
+          "type": "string",
+          "default": "HH:mm",
+          "description": "HH hours, h with ap for 12 hours, mm minutes, dddd or ddd day, d number, MMMM or MMM month, yyyy year."
+        },
+        "date": {
+          "type": "string",
+          "default": "dddd d MMMM",
+          "description": "Written the same way."
+        }
+      }
+    },
+    "form": {
+      "type": "object",
+      "description": "The name and the password.",
+      "additionalProperties": false,
+      "properties": {
+        "every_monitor": {
+          "type": "boolean",
+          "default": false,
+          "description": "Shows it on every monitor, not only on the main one."
+        },
+        "avatar": {
+          "type": "string",
+          "enum": ["initial", "icon"],
+          "default": "initial",
+          "description": "What somebody without a picture gets: the first letter of the name, or an icon."
+        },
+        "empty_password": {
+          "type": "boolean",
+          "default": false,
+          "description": "Lets Enter through without a password, for somebody who has none. Otherwise a stray Enter would count as a wrong password."
+        },
+        "blur": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128,
+          "default": 64,
+          "description": "How much is blurred behind it and behind the buttons; 0 is not at all."
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64,
+          "default": 18,
+          "description": "Pixels its corners are rounded by, in the classic style."
+        }
+      }
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show": {
+          "type": "string",
+          "enum": ["wallpaper", "gradient", "color", "desktop"],
+          "default": "wallpaper",
+          "description": "desktop is what was open, blurred; it needs grim. gradient and color are made from theme.toml. Without a wallpaper there is the gradient."
+        },
+        "picture": {
+          "type": "string",
+          "default": "",
+          "description": "A picture, GIF, WebP or video to use instead of the wallpaper of theme.toml, with its whole path."
+        },
+        "fill": {
+          "type": "string",
+          "enum": ["crop", "fit", "stretch"],
+          "default": "crop",
+          "description": "crop fills the screen, fit shows all of it with borders, stretch changes its shape."
+        },
+        "blur": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "step": 0.05,
+          "default": 0,
+          "description": "Blurs the wallpaper itself, from 0 to 1."
+        },
+        "text": {
+          "type": "string",
+          "enum": ["auto", "light", "dark"],
+          "default": "auto",
+          "description": "The text on it. auto takes what is easier to read there."
+        },
+        "dim": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "step": 0.05,
+          "default": -1,
+          "description": "How much it is dimmed behind the text, from 0 to 1; -1 is as much as the text needs."
+        }
+      }
+    },
+    "pictures": {
+      "type": "object",
+      "description": "Another picture for one monitor, as \"monitor\" = \"path\". The monitor is a name such as DP-1, or part of the model.",
+      "additionalProperties": { "type": "string" },
+      "default": {
+
+      },
+      "examples": [{"DP-1": "/usr/share/backgrounds/wide.jpg"}]
+    }
+  }
+}

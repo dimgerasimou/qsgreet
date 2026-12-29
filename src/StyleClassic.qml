@@ -3,12 +3,14 @@
 
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 
 Style {
     id: root
+    clockArea: Qt.rect(34, 14, 32, 30)
 
     Clock {
-        frost: root.frost
+        colors: root.wallColors
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.16
         scale: root.unit
@@ -24,9 +26,9 @@ Style {
         y: parent.height * 0.44
         width: 460 * root.unit
         height: (login.fullHeight + 72) * root.unit
-        radius: Config.radius * root.unit
+        radius: Config.options.form.radius * root.unit
         border.width: 2
-        border.color: Config.alpha(Config.colors.accent, 0.8)
+        border.color: Qt.alpha(Config.colors.accent, 0.8)
     }
 
     LoginForm {
@@ -61,7 +63,7 @@ Style {
 
     PowerButtons {
         id: power
-        visible: root.showForm && Config.showPower
+        visible: root.showForm
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 32

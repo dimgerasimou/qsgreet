@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wallpaper: a still image, an animated GIF/WebP or a looping video,
-// or the desktop as it was before locking;
-// picked by the file extension; with no wallpaper, the theme gradient (if
-// "gradient" is on) or nothing (the window's plain colour). Each kind lives
+// picked by the file extension, or the desktop as it was before locking, or a
+// gradient, or nothing (the plain color under it). Each kind lives
 // in its own file and is loaded only when used, so video support
 // (QtMultimedia) is optional.
 
 import QtQuick
 import QtQuick.Effects
+import qs.config
 
 Item {
     id: root
@@ -19,12 +19,13 @@ Item {
     // the monitor (a Quickshell screen), to pick its own wallpaper
     required property var monitor
 
-    // how far the greeter has faded in; blurs the desktop picture
+    // how far the greeter has faded in, which blurs the desktop, and the text on it
     property real reveal: 1
+    property color ink: "white"
 
     // the desktop before locking (see Shots), or the wallpaper
     readonly property string shot: Shots.files[monitor?.name] ?? ""
-    readonly property string path: shot || Config.wallpaperFor(monitor)
+    readonly property string path: shot || (["gradient", "color"].includes(Config.options.background.show) ? "" : Config.pictureFor(monitor))
     readonly property string kind: kindOf(path)
     // what to load; reloads whenever it changes
     readonly property string key: kindOf(path) + ":" + path
@@ -33,7 +34,7 @@ Item {
     // never sees a stale value. Nothing is picked for an empty path until
     // the config is read: the real wallpaper may still be on its way.
     function kindOf(p) {
-        return p === "" ? (Config.loaded && Config.gradient ? "gradient" : "none")
+        return p === "" ? (Config.loaded && Config.options.background.show !== "color" ? "gradient" : "none")
              : p === shot ? "desktop"
              : /\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(p) ? "video"
              : /\.(gif|webp)$/i.test(p) ? "animated"
@@ -47,10 +48,10 @@ Item {
         || loader.status === Loader.Error
         || (loader.item?.ready ?? false)
 
-    // "wallpaperBlur": the loaded wallpaper blurred as a whole. It is made
+    // [background] blur: the loaded wallpaper blurred as a whole. It is made
     // a little bigger than the screen, so the blur's soft, darker edges
     // fall outside it.
-    readonly property real blurAmount: ["gradient", "none", "desktop"].includes(kind) ? 0 : Config.wallpaperBlur
+    readonly property real blurAmount: ["gradient", "none", "desktop"].includes(kind) ? 0 : Config.options.background.blur
 
     Loader {
         id: loader
@@ -89,6 +90,12 @@ Item {
         when: root.kind === "desktop" && loader.item !== null
         property: "reveal"
         value: root.reveal
+    }
+    Binding {
+        target: loader.item
+        when: root.kind === "desktop" && loader.item !== null
+        property: "ink"
+        value: root.ink
     }
 
     onKeyChanged: load()

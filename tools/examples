@@ -1,0 +1,32 @@
+#!/bin/sh
+# Makes config/{greeter,lock,theme}.toml from src/schema. Needs jq.
+set -eu
+cd "$(dirname "$0")/.."
+
+for schema in src/schema/*.json; do
+	name=$(basename "$schema" .json)
+	jq -r --arg name "$name" --arg schema "${schema#src/}" '
+		def comment: "# " + (.description | gsub("\n"; "\n# "));
+		def toml: if type == "object" then "{ " + (to_entries | map("\(.key) = \(.value | toml)") | join(", ")) + " }" else tojson end;
+		def line: tojson | gsub(",(?=[\"0-9\\[])"; ", ");
+		def option($k): if .default == "" and (.description | not) then empty else
+			(if .description then "", comment else empty end),
+			(if .items.type == "array" then "#\($k) = [", (.default[] | "#    \(line),"), "#]" else "#\($k) = \(.default | line)" end)
+			+ (if .enum then "    # or: " + (.default as $d | .enum - [$d] | join(", ")) else "" end)
+			end;
+		def table($k):
+			"", "[\($k)]", (if .description then comment else empty end),
+			(if (.additionalProperties | type) == "object" and (.examples[0] | type) == "string" then "", "#[\($k).\(.examples[0])]", (.additionalProperties.properties | to_entries[] | .key as $o | .value | option($o))
+			 elif .properties then .properties | to_entries[] | .key as $o | .value | option($o)
+			 else (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | toml)") end);
+		.definitions as $defs
+		| .properties |= walk(if type == "object" and has("$ref") then $defs[."$ref" | split("/") | last] + . else . end)
+		| "#:schema /usr/share/qsgreet/\($schema)",
+		"",
+		"# \(.file)",
+		comment,
+		"# Everything is optional; these are the defaults. Saving applies it.",
+		(.properties | to_entries | (map(select(.value.type != "object")) + map(select(.value.type == "object")))[]
+			| .key as $k | .value | if .type == "object" then table($k) else option($k) end)
+	' "$schema" > "config/$name.toml"
+done

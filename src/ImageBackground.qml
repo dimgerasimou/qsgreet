@@ -3,6 +3,7 @@
 // pixel size, then drawn by the GPU: no per-frame scaling.
 
 import QtQuick
+import qs.config
 
 Image {
     property int pixelWidth
@@ -16,9 +17,8 @@ Image {
     sourceSize.width: pixelWidth
     sourceSize.height: pixelHeight
     source: Config.fileUrl(path)
-    // "wallpaperFill"
-    fillMode: Config.wallpaperFill === "fit" ? Image.PreserveAspectFit
-            : Config.wallpaperFill === "stretch" ? Image.Stretch
+    fillMode: Config.options.background.fill === "fit" ? Image.PreserveAspectFit
+            : Config.options.background.fill === "stretch" ? Image.Stretch
             : Image.PreserveAspectCrop
     asynchronous: true
     cache: false

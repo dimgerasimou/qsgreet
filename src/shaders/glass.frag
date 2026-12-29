@@ -9,12 +9,12 @@ layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
-    float strength;     // how much of the text's own colour is left, 0 to 1
+    float strength;     // how much of the text's own color is left, 0 to 1
     float bevel;        // width of the edges, in pixels
     float shine;        // how much light the edges catch, 0 to 1
     vec2 area;          // item size
     vec4 place;         // where the item is on the backdrop, 0 to 1: x y w h
-    vec4 ink;           // the text's own colour
+    vec4 ink;           // the text's own color
 };
 layout(binding = 1) uniform sampler2D source;       // the text
 layout(binding = 2) uniform sampler2D backdrop;     // the blurred wallpaper

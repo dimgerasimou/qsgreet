@@ -3,25 +3,28 @@
 
 import QtQuick
 import Quickshell
+import qs.config
 
 Column {
     id: root
 
-    property color color: Config.wallText
+    // of a Style: "colors" for the panel, "wallColors" for the wallpaper
+    property var colors: Config.colors
+    readonly property color color: colors.text
     property bool dateFirst: false
     property bool showDate: true
     property bool timeVisible: true
-    // hours over minutes, whatever "timeFormat" says about the order
+    // hours over minutes, whatever the format says about the order
     property bool stacked: false
     property int size: 112
     property int dateSize: 24
     property int align: Text.AlignHCenter
 
-    // the blurred wallpaper behind it, for "clock": "glass"
-    property Item frost
+    // the blurred wallpaper behind it
+    readonly property Item frost: colors.frost ?? null
     // dark text on a light wallpaper loses more to the glass
     readonly property bool lightText: color.hslLightness > 0.5
-    readonly property bool glass: Config.clock === "glass" && frost !== null
+    readonly property bool glass: Config.options.clock.look === "glass" && frost !== null
 
     spacing: 4
 
@@ -39,7 +42,7 @@ Column {
         readonly property real detail: 2 * root.scale * root.parent.scale * Screen.devicePixelRatio
 
         color: root.color
-        font.family: Config.font
+        font.family: Config.options.font
 
         layer.enabled: root.glass
         layer.smooth: true
@@ -66,7 +69,7 @@ Column {
     component DateText: ClockText {
         width: root.width
         horizontalAlignment: root.align
-        text: Qt.formatDateTime(clock.date, Config.dateFormat)
+        text: Qt.formatDateTime(clock.date, Config.options.clock.date)
         strength: 0.9
         font.pixelSize: root.dateSize
         font.weight: Font.DemiBold
@@ -76,10 +79,10 @@ Column {
 
     TextMetrics {
         id: dateMetrics
-        font.family: Config.font
+        font.family: Config.options.font
         font.pixelSize: root.dateSize
         font.weight: Font.DemiBold
-        text: root.showDate ? Qt.formatDateTime(clock.date, Config.dateFormat) + " " : ""
+        text: root.showDate ? Qt.formatDateTime(clock.date, Config.options.clock.date) + " " : ""
     }
 
     DateText { visible: root.showDate && root.dateFirst }
@@ -91,9 +94,9 @@ Column {
         visible: root.timeVisible
         width: root.width
         horizontalAlignment: root.align
-        text: root.stacked ? Qt.formatDateTime(clock.date, /ap?/i.test(Config.timeFormat) ? "hh AP" : "HH").slice(0, 2)
+        text: root.stacked ? Qt.formatDateTime(clock.date, /ap?/i.test(Config.options.clock.time) ? "hh AP" : "HH").slice(0, 2)
                              + "\n" + Qt.formatDateTime(clock.date, "mm")
-                           : Qt.formatDateTime(clock.date, Config.timeFormat)
+                           : Qt.formatDateTime(clock.date, Config.options.clock.time)
         lineHeight: root.stacked ? 0.78 : 1
         font.pixelSize: root.size
         font.weight: Font.Bold

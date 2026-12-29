@@ -6,6 +6,7 @@ import QtQuick.Layouts
 
 Style {
     id: root
+    clockArea: Qt.rect(24, 24, 50, 52)
 
     Row {
         anchors.centerIn: parent
@@ -13,7 +14,7 @@ Style {
         scale: root.unit
 
         Clock {
-            frost: root.frost
+            colors: root.wallColors
             anchors.verticalCenter: parent.verticalCenter
             stacked: true
             showDate: !root.showForm
@@ -28,7 +29,7 @@ Style {
             spacing: 20
 
             Clock {
-                frost: root.frost
+                colors: root.wallColors
                 timeVisible: false
                 align: Text.AlignLeft
                 dateSize: 32
@@ -66,7 +67,7 @@ Style {
     }
 
     PowerButtons {
-        visible: root.showForm && Config.showPower
+        visible: root.showForm
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 32

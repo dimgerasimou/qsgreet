@@ -19,7 +19,7 @@ float luminance(vec3 c) {
     return dot(pow(c, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722));
 }
 
-// the colour, moved until text on it has a contrast of 6:1
+// the color, moved until text on it has a contrast of 6:1
 vec3 readable(vec3 c) {
     float text = luminance(ink.rgb) + 0.05;
     float l = luminance(c);

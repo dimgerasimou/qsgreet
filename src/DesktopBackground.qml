@@ -4,6 +4,7 @@
 
 import QtQuick
 import QtQuick.Effects
+import qs.config
 
 Item {
     id: root
@@ -12,6 +13,7 @@ Item {
     property int pixelHeight
     property string path
     property real reveal: 0
+    property color ink: "white"      // the text on it
     readonly property bool ready: image.status !== Image.Null && image.status !== Image.Loading
 
     anchors.fill: parent
@@ -36,11 +38,11 @@ Item {
         blurMax: 64
         blurMultiplier: 1
 
-        layer.enabled: Config.wallText.hslLightness > 0.5
+        layer.enabled: root.ink.hslLightness > 0.5
         layer.effect: ShaderEffect {
             property var source
             property real amount: root.reveal
-            property color ink: Config.wallText
+            property color ink: root.ink
             fragmentShader: Qt.resolvedUrl("shaders/calm.frag.qsb")
         }
     }

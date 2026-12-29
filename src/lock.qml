@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The lock screen (qsgreet --lock): the greeter's look on a session lock.
+// The lock screen (`qsgreet lock`): the greeter's look on a session lock.
 // The compositor shows nothing but these surfaces until "locked" is false,
 // also if this program dies.
 
@@ -8,14 +8,10 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.config
 
 ShellRoot {
     id: root
-
-    // the desktop is photographed first: once locked it can't be
-    readonly property bool configured: Config.loaded
-    onConfiguredChanged: if (configured) Shots.take()
-    Component.onCompleted: if (configured) Shots.take()
 
     WlSessionLock {
         id: lock

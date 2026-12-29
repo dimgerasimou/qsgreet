@@ -2,6 +2,7 @@
 // Animated GIF / WebP wallpaper.
 
 import QtQuick
+import qs.config
 
 AnimatedImage {
     property int pixelWidth
@@ -11,9 +12,8 @@ AnimatedImage {
 
     anchors.fill: parent
     source: Config.fileUrl(path)
-    // "wallpaperFill"
-    fillMode: Config.wallpaperFill === "fit" ? Image.PreserveAspectFit
-            : Config.wallpaperFill === "stretch" ? Image.Stretch
+    fillMode: Config.options.background.fill === "fit" ? Image.PreserveAspectFit
+            : Config.options.background.fill === "stretch" ? Image.Stretch
             : Image.PreserveAspectCrop
     asynchronous: true
     cache: false

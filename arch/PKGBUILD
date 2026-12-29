@@ -1,0 +1,10 @@
+# Packages the folder above as it is, with what isn't committed yet. The rest is
+# in aur/PKGBUILD, which packages what is on GitHub.
+# It is in a folder of its own because makepkg has its own src/ next to it.
+
+source "$startdir/../aur/PKGBUILD"
+unset -f pkgver
+unset source sha256sums
+
+pkgver=r$(git -C "$startdir" rev-list --count HEAD).$(git -C "$startdir" rev-parse --short=7 HEAD)
+_pkgname=$startdir/..

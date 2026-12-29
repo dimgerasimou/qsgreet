@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // qsgreet: a greetd greeter built with Quickshell.
 // One full-screen surface per monitor, each at its native resolution. The
-// primary monitor (see "primary" in the config) takes the keyboard and the
+// primary monitor (see "monitor" in the settings) takes the keyboard and the
 // cursor; it shows the login form, or every monitor does with
-// "layout": "mirror".
+// "every_monitor". `qsgreet preview lock` shows the lock screen this way too.
 
 import QtQuick
 import Quickshell
@@ -37,7 +37,7 @@ ShellRoot {
     IdleOff {}
 
     Variants {
-        model: Quickshell.screens
+        model: Shots.done ? Quickshell.screens : []
 
         GreeterWindow {}
     }

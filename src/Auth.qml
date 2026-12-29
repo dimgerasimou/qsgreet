@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
 import Quickshell.Services.Pam
+import qs.config
 
 Singleton {
     id: root
@@ -17,7 +18,7 @@ Singleton {
     readonly property var user: Users.list[userIndex] ?? null
     readonly property var session: Sessions.list[sessionIndex] ?? null
 
-    // the typed password, shared by every form (mirror layout)
+    // the typed password, shared by every form (every_monitor)
     property string input: ""
     property string message: ""
     property bool busy: false
@@ -27,8 +28,8 @@ Singleton {
     // Caps Lock, as far as the typed keys tell (see LoginForm). Starts
     // off: the greeter's compositor starts with a fresh keyboard state.
     property bool capsLock: false
-    // false when run outside greetd (preview from your own session)
-    readonly property bool available: Greetd.available || Config.locker
+    // false in the preview, or without greetd
+    readonly property bool available: !Config.preview && (Greetd.available || Config.locker)
     // the lock screen's password was right, and it has faded out
     property bool unlocked: false
 
@@ -68,7 +69,7 @@ Singleton {
 
     // log in (or unlock) with what has been typed
     function submit() {
-        if (input !== "" || Config.allowEmptyPassword)
+        if (input !== "" || Config.options.form.empty_password)
             login(input);
     }
 
@@ -76,7 +77,7 @@ Singleton {
         if (busy || leaving || !user || !(session || Config.locker))
             return;
         if (!available) {
-            message = "Preview: greetd isn't running";
+            message = Config.preview ? "This is only a preview" : "greetd isn't running";
             return;
         }
         busy = true;
@@ -110,7 +111,7 @@ Singleton {
         const cmd = session.exec.split(/\s+/).filter(a => a.length > 0);
         // keep the session's console output off the screen (Hyprland
         // writes its own log anyway)
-        if (Config.quietSession)
+        if (Config.options.quiet)
             cmd.push(">/dev/null", "2>&1");
         Greetd.launch(cmd, ["XDG_SESSION_TYPE=wayland"]);
     }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A picture of each monitor from just before locking, for "background":
-// "desktop". Taken with grim, kept in memory ($XDG_RUNTIME_DIR) and deleted
-// as soon as it is on screen.
+// A picture of each monitor from just before locking, to have the desktop
+// behind the lock screen. Taken with grim, kept in memory ($XDG_RUNTIME_DIR)
+// and deleted as soon as it is on screen.
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
@@ -18,11 +19,16 @@ Singleton {
 
     readonly property string dir: Quickshell.env("XDG_RUNTIME_DIR") + "/qsgreet-shots"
 
+    // first of all: once locked it can't be
+    readonly property bool configured: Config.loaded
+    onConfiguredChanged: if (configured) take()
+    Component.onCompleted: if (configured) take()
+
     function take() {
         if (done || grim.running)
             return;
         // after a crash the session is locked: nothing to photograph
-        if (!Config.desktop || Quickshell.env("QSGREET_RELOCK")) {
+        if (!Config.locker || Config.options.background.show !== "desktop" || Quickshell.env("QSGREET_RELOCK")) {
             done = true;
             return;
         }

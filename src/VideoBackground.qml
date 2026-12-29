@@ -5,6 +5,7 @@
 
 import QtQuick
 import QtMultimedia
+import qs.config
 
 Video {
     property int pixelWidth
@@ -14,9 +15,8 @@ Video {
 
     anchors.fill: parent
     source: Config.fileUrl(path)
-    // "wallpaperFill"
-    fillMode: Config.wallpaperFill === "fit" ? VideoOutput.PreserveAspectFit
-            : Config.wallpaperFill === "stretch" ? VideoOutput.Stretch
+    fillMode: Config.options.background.fill === "fit" ? VideoOutput.PreserveAspectFit
+            : Config.options.background.fill === "stretch" ? VideoOutput.Stretch
             : VideoOutput.PreserveAspectCrop
     autoPlay: true
     loops: MediaPlayer.Infinite

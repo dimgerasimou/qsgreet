@@ -1,22 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Reboot into the UEFI setup (on UEFI machines only), suspend, reboot and
-// power off. In the preview the buttons only say what they would do.
+// The buttons to restart, suspend or turn off the computer. In the preview they
+// only say what they would do.
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Row {
     id: root
 
     spacing: 12
+    height: size
 
     property var colors: Config.colors
     property int size: 48
     // labels under the buttons, for a row at the top of the screen
     property bool tipBelow: false
 
-    // booted with UEFI, so `systemctl reboot --firmware-setup` can work
+    // started with UEFI, so there are firmware settings to restart into
     property bool efi: false
 
     function run(command) {
@@ -32,42 +34,27 @@ Row {
         onExited: code => root.efi = code === 0
     }
 
-    IconButton {
-        visible: root.efi
-        icon: "󰘚"
-        tip: "Reboot to UEFI"
-        size: root.size
-        tipBelow: root.tipBelow
-        outlined: true
-        colors: root.colors
-        onClicked: root.run(["systemctl", "reboot", "--firmware-setup"])
-    }
-    IconButton {
-        icon: "󰒲"
-        tip: "Suspend"
-        size: root.size
-        tipBelow: root.tipBelow
-        outlined: true
-        colors: root.colors
-        onClicked: root.run(["systemctl", "suspend"])
-    }
-    IconButton {
-        icon: "󰜉"
-        tip: "Reboot"
-        size: root.size
-        tipBelow: root.tipBelow
-        outlined: true
-        colors: root.colors
-        onClicked: root.run(["systemctl", "reboot"])
-    }
-    IconButton {
-        icon: "󰐥"
-        tip: "Power off"
-        size: root.size
-        tipBelow: root.tipBelow
-        outlined: true
-        colors: root.colors
-        danger: true
-        onClicked: root.run(["systemctl", "poweroff"])
+    readonly property var known: ({
+        firmware: { icon: "󰘚", tip: "Reboot to UEFI", command: ["systemctl", "reboot", "--firmware-setup"] },
+        suspend: { icon: "󰒲", tip: "Suspend", command: ["systemctl", "suspend"] },
+        reboot: { icon: "󰜉", tip: "Reboot", command: ["systemctl", "reboot"] },
+        shutdown: { icon: "󰐥", tip: "Power off", command: ["systemctl", "poweroff"] }
+    })
+
+    Repeater {
+        model: Array.from(Config.options.buttons)
+        IconButton {
+            required property string modelData
+            readonly property var button: root.known[modelData]
+            visible: modelData !== "firmware" || root.efi
+            icon: button.icon
+            tip: button.tip
+            size: root.size
+            tipBelow: root.tipBelow
+            outlined: true
+            danger: modelData === "shutdown"
+            colors: root.colors
+            onClicked: root.run(button.command)
+        }
     }
 }

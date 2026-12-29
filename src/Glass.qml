@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Effects
+import qs.config
 
 Item {
     id: root
@@ -14,7 +15,7 @@ Item {
     property real offsetX: x
     property real offsetY: y
     property real strength: 0.55
-    property int radius: Config.radius
+    property int radius: Config.options.form.radius
     property alias border: tint.border
 
     Item {
@@ -33,7 +34,7 @@ Item {
             autoPaddingEnabled: false
             blurEnabled: true
             blur: 1.0
-            blurMax: Config.blurMax
+            blurMax: Config.options.form.blur
         }
     }
 
@@ -56,6 +57,6 @@ Item {
         id: tint
         anchors.fill: parent
         radius: root.radius
-        color: Config.alpha(Config.colors.surface, root.strength)
+        color: Qt.alpha(Config.colors.background, root.strength)
     }
 }

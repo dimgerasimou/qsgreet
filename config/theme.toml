@@ -1,0 +1,27 @@
+#:schema /usr/share/qsgreet/schema/theme.json
+
+# /var/lib/qsgreet/theme/theme.toml
+# Colors, as #rrggbb, and the wallpaper, for both the login screen and the lock screen. A theme tool can write this file; the defaults are Catppuccin Mocha.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Behind the password, and what the gradient is made of.
+#background = "#1e1e2e"
+
+# What the mouse is on.
+#surface = "#45475a"
+
+# Text and icons.
+#text = "#cdd6f4"
+
+# What stands out.
+#accent = "#89b4fa"
+
+# A wrong password, or an empty battery.
+#error = "#f38ba8"
+
+# The name of a picture or video in the same folder as this file.
+#wallpaper = ""
+
+[wallpapers]
+# Another one for one monitor, as "monitor" = "name". The monitor is a name such as DP-1, or part of the model.
+#"DP-1" = "wide.jpg"

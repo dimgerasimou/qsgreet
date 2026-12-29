@@ -1,0 +1,85 @@
+#:schema /usr/share/qsgreet/schema/greeter.json
+
+# /etc/qsgreet/greeter.toml
+# The login screen, qsgreet.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# classic is a card in the middle with the clock over it. top has the clock at the top and the password at the bottom, corner has them in two corners, stack puts the hours over the minutes beside the password, and panel has everything on one panel at the left.
+#style = "classic"    # or: top, corner, stack, panel
+
+# The main monitor, which has the password: a name such as "DP-1", or part of the model. auto is the biggest one.
+#monitor = "auto"
+
+# What it tells about the computer. The battery only shows if there is one.
+#info = ["hostname", "battery"]
+
+# Which buttons, in order: firmware restarts into the settings of the mainboard, and there are suspend, reboot and shutdown.
+#buttons = ["firmware", "suspend", "reboot", "shutdown"]
+
+# Seconds without a key or the mouse until the monitors turn off; 0 is never.
+#screen_off = 300
+
+# Hides what the desktop writes to the screen while it starts.
+#quiet = true
+
+# Font of all text. It has to be installed for everyone, not in your home folder.
+#font = "sans-serif"
+
+# A Nerd Font, for the icons.
+#icon_font = "Symbols Nerd Font"
+
+# Size of everything: 0.9 is 10% smaller, 1.2 is 20% bigger.
+#scale = 1
+
+[clock]
+
+# glass lets the blurred wallpaper show through; not in the panel style.
+#look = "solid"    # or: glass
+
+# HH hours, h with ap for 12 hours, mm minutes, dddd or ddd day, d number, MMMM or MMM month, yyyy year.
+#time = "HH:mm"
+
+# Written the same way.
+#date = "dddd d MMMM"
+
+[form]
+# The name and the password.
+
+# Shows it on every monitor, not only on the main one.
+#every_monitor = false
+
+# What somebody without a picture gets: the first letter of the name, or an icon.
+#avatar = "initial"    # or: icon
+
+# Lets Enter through without a password, for somebody who has none. Otherwise a stray Enter would count as a wrong password.
+#empty_password = false
+
+# How much is blurred behind it and behind the buttons; 0 is not at all.
+#blur = 64
+
+# Pixels its corners are rounded by, in the classic style.
+#radius = 18
+
+[background]
+
+# gradient and color are made from theme.toml. Without a wallpaper there is the gradient.
+#show = "wallpaper"    # or: gradient, color
+
+# A picture, GIF, WebP or video to use instead of the wallpaper of theme.toml, with its whole path. The login screen can't read your home folder.
+#picture = ""
+
+# crop fills the screen, fit shows all of it with borders, stretch changes its shape.
+#fill = "crop"    # or: fit, stretch
+
+# Blurs the wallpaper itself, from 0 to 1.
+#blur = 0
+
+# The text on it. auto takes what is easier to read there.
+#text = "auto"    # or: light, dark
+
+# How much it is dimmed behind the text, from 0 to 1; -1 is as much as the text needs.
+#dim = -1
+
+[pictures]
+# Another picture for one monitor, as "monitor" = "path". The monitor is a name such as DP-1, or part of the model.
+#"DP-1" = "/usr/share/backgrounds/wide.jpg"

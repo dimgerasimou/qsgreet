@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import qs.config
 
 FocusScope {
     id: root
@@ -12,12 +13,15 @@ FocusScope {
     required property var monitor
     // the primary one: shows the form
     property bool main: false
-    readonly property bool showForm: main || Config.layout === "mirror"
+    readonly property bool showForm: main || Config.options.form.every_monitor
     // Everything fades in together once the background is ready, so the
     // form never shows up before the wallpaper. Once shown it stays
     // shown; if the background takes too long (or fails), show anyway.
     // After a successful login it fades back out to black, or to the
     // desktop when that is behind the lock screen.
+    readonly property bool ready: background.ready && ink.ready
+    onReadyChanged: if (ready) revealed = true
+    Component.onCompleted: if (ready) revealed = true
     property bool revealed: false
     property real shown: revealed && !Auth.leaving ? 1 : 0
     readonly property bool overDesktop: background.kind === "desktop"
@@ -26,12 +30,6 @@ FocusScope {
 
     focus: true
 
-    Connections {
-        target: background
-        function onReadyChanged() {
-            if (background.ready) root.revealed = true;
-        }
-    }
 
     Timer {
         interval: 1500
@@ -56,10 +54,10 @@ FocusScope {
             id: scenery
             anchors.fill: parent
 
-            // the theme colour, for a plain background (no wallpaper/gradient)
+            // for a plain background, and the borders around a picture that doesn't fill it
             Rectangle {
                 anchors.fill: parent
-                color: Config.colors.background
+                color: Config.colors.behind
             }
 
             Background {
@@ -69,14 +67,14 @@ FocusScope {
                 pixelHeight: Math.round(root.monitor.height * root.monitor.devicePixelRatio)
                 monitor: root.monitor
                 reveal: root.shown
-                Component.onCompleted: if (ready) root.revealed = true
+                ink: ink.text
             }
         }
 
         Rectangle {
             anchors.fill: parent
-            color: Config.wallTint
-            opacity: Config.dim * (root.overDesktop ? root.shown : 1)
+            color: ink.tint
+            opacity: ink.dim * (root.overDesktop ? root.shown : 1)
         }
 
         // the background without the tint, blurred once for everything
@@ -89,8 +87,8 @@ FocusScope {
             blurEnabled: true
             blur: 1
             // less than behind the form: across something this small, more
-            // would leave a single colour
-            blurMax: Config.blurMax * 0.35
+            // would leave a single color
+            blurMax: Config.options.form.blur * 0.35
             visible: false
             layer.enabled: true
         }
@@ -101,23 +99,26 @@ FocusScope {
             anchors.fill: parent
             opacity: root.overDesktop ? root.shown : 1
             focus: root.showForm
-            Component.onCompleted: load()
+            readonly property string style: Config.options.style
+            onStyleChanged: load()
 
             function load() {
-                setSource(`Style${Config.style[0].toUpperCase()}${Config.style.slice(1)}.qml`, {
+                setSource(`Style${style[0].toUpperCase()}${style.slice(1)}.qml`, {
                     // a locked session has a keyboard on every monitor
                     main: Qt.binding(() => root.main || Config.locker),
                     showForm: Qt.binding(() => root.showForm),
                     backdrop: background,
-                    frost: frost
+                    wallColors: Qt.binding(() => Object.assign({ frost }, ink.colors))
                 });
             }
-
-            Connections {
-                target: Config
-                function onStyleChanged() { styleLoader.load(); }
-            }
         }
+    }
+
+    Ink {
+        id: ink
+        anchors.fill: parent
+        background: background
+        area: styleLoader.item?.clockArea ?? Qt.rect(0, 0, 0, 0)
     }
 
     // When locked, the keys go to the monitor with the cursor. On one

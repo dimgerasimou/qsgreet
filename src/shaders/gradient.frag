@@ -10,8 +10,8 @@ layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
-    vec4 topColor;      // colour at the top
-    vec4 bottomColor;   // colour at the bottom
+    vec4 topColor;      // color at the top
+    vec4 bottomColor;   // color at the bottom
     vec4 glowColor;     // accent glow from the bottom-right
     float glowStrength; // 0..1
     vec2 area;          // item size in pixels
@@ -31,7 +31,7 @@ void main() {
     float d = clamp(distance(p, center) / radius, 0.0, 1.0);
     c = mix(c, glowColor.rgb, glowStrength * (1.0 - smoothstep(0.0, 1.0, d)));
 
-    // up to half a colour step either way
+    // up to half a color step either way
     c += (noise(gl_FragCoord.xy) - 0.5) / 255.0;
     fragColor = vec4(c, 1.0) * qt_Opacity;
 }

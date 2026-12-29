@@ -13,11 +13,12 @@ SHARE   := $(DESTDIR)$(PREFIX)/share/qsgreet
 ETC     := $(DESTDIR)/etc/qsgreet
 TMPFILE := $(DESTDIR)$(PREFIX)/lib/tmpfiles.d/qsgreet.conf
 DOC     := $(DESTDIR)$(PREFIX)/share/doc/qsgreet
+HEM     := $(DESTDIR)$(PREFIX)/share/hem/plugins
 LICDIR  := $(DESTDIR)$(PREFIX)/share/licenses/qsgreet
 
 SHADERS := $(patsubst %.frag,%.frag.qsb,$(wildcard src/shaders/*.frag))
 
-.PHONY: all install uninstall preview demo clean
+.PHONY: all install uninstall preview demo examples clean
 .DEFAULT_GOAL := all
 
 all: $(SHADERS)
@@ -31,17 +32,26 @@ all: $(SHADERS)
 
 install: all
 	@echo "  INSTALL  $(SHARE)"
-	@install -Dm644 -t $(SHARE) src/*.qml
+	@rm -rf $(SHARE)
+	@install -Dm644 -t $(SHARE) src/*.qml src/*.js
+	@install -Dm644 -t $(SHARE)/config src/config/*
+	@install -Dm644 -t $(SHARE)/schema src/schema/*
+	@install -Dm644 -t $(SHARE)/examples config/greeter.toml config/lock.toml config/theme.toml
 	@install -Dm644 -t $(SHARE)/shaders $(SHADERS)
 	@install -Dm755 -t $(SHARE)/scripts src/scripts/*
 	@install -Dm755 -t $(DESTDIR)$(PREFIX)/bin bin/qsgreet
+	@# the pages in the settings of hem, if it is there
+	@for p in greeter lock; do \
+		install -Dm644 -t $(HEM)/$$p plugins/$$p/Plugin.qml; \
+		install -Dm644 src/schema/$$p.json $(HEM)/$$p/options.json; \
+	done
 	@install -Dm644 config/sysusers.conf $(SYSUSERS)
 	@[ -n "$(DESTDIR)" ] || systemd-sysusers $(SYSUSERS)
 	@install -Dm644 config/tmpfiles.conf $(TMPFILE)
-	@install -Dm644 -t $(DOC) README.md config/greetd.toml config/config.json config/hyprland.lua
+	@install -Dm644 -t $(DOC) README.md config/greetd.toml config/hyprland.lua
 	@install -Dm644 LICENSE $(LICDIR)/LICENSE
 	@# Don't overwrite /etc files on update.
-	@for f in config.json hyprland.lua; do \
+	@for f in greeter.toml hyprland.lua; do \
 		if [ -n "$(DESTDIR)" ] || [ ! -e $(ETC)/$$f ]; then \
 			echo "  INSTALL  $(ETC)/$$f"; \
 			install -Dm644 config/$$f $(ETC)/$$f; \
@@ -53,15 +63,22 @@ install: all
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
-	@rm -rf $(SHARE) $(DESTDIR)$(PREFIX)/bin/qsgreet $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS)
+	@rm -rf $(SHARE) $(DESTDIR)$(PREFIX)/bin/qsgreet $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS) $(HEM)/greeter $(HEM)/lock
 
-# Run it inside your own Hyprland session with the repo's config. Without
-# greetd, logging in is disabled; Esc on an empty password field quits.
+# Look at the login screen, or with SCREEN=lock at the lock screen, inside your
+# own session. Esc on an empty password field closes it.
+SCREEN ?= greeter
+
 preview: all
-	@QSGREET_CONFIG=$(CURDIR)/config/config.json quickshell -p src
+	@QSGREET_SHARE=$(CURDIR)/src bin/qsgreet preview $(SCREEN)
 
+# the same with made-up users, sessions and hostname
 demo: all
-	@QSGREET_DEMO=1 QSGREET_CONFIG=$(CURDIR)/config/config.json quickshell -p src
+	@QSGREET_DEMO=1 QSGREET_SHARE=$(CURDIR)/src bin/qsgreet preview $(SCREEN)
+
+# Make config/*.toml again after changing src/schema (needs jq).
+examples:
+	@tools/examples
 
 clean:
 	@rm -f $(SHADERS)

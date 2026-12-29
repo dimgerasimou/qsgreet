@@ -5,6 +5,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 
 FocusScope {
     id: form
@@ -119,9 +120,9 @@ FocusScope {
                     radius: height / 2
                     color: form.colors.chip
                     border.width: chip ? 1 : 0
-                    border.color: Config.alpha(form.colors.subtext, 0.25)
+                    border.color: Qt.alpha(form.colors.subtext, 0.25)
 
-                    Frost { backdrop: form.colors.frost ?? null }
+                    Frost { colors: form.colors }
 
                     RowLayout {
                         id: names
@@ -142,7 +143,7 @@ FocusScope {
                         Text {
                             text: Auth.user?.name ?? "No users"
                             color: form.colors.text
-                            font.family: Config.font
+                            font.family: Config.options.font
                             font.pixelSize: form.colors.chip === "transparent" ? 24 : 18
                             font.weight: Font.DemiBold
                         }
@@ -168,16 +169,16 @@ FocusScope {
             Layout.fillWidth: true
             Layout.preferredHeight: 56
             radius: form.fieldRadius
-            color: form.colors.fieldBox
+            color: form.colors.field
             border.width: 2
             border.color: Auth.busy ? form.colors.muted
                         : !form.interactive ? "transparent"
                         : form.fieldActive ? form.colors.accent
-                        : Config.alpha(form.colors.subtext, 0.25)
+                        : Qt.alpha(form.colors.subtext, 0.25)
 
             Behavior on border.color { ColorAnimation { duration: 120 } }
 
-            Frost { backdrop: form.colors.frost ?? null }
+            Frost { colors: form.colors }
 
             TextInput {
                 id: password
@@ -197,7 +198,7 @@ FocusScope {
                 }
                 color: form.colors.text
                 selectionColor: form.colors.accent
-                font.family: Config.font
+                font.family: Config.options.font
                 font.pixelSize: 18
                 clip: true
 
@@ -257,7 +258,7 @@ FocusScope {
             // login button
             Rectangle {
                 id: go
-                readonly property bool ready: (Auth.input !== "" || Config.allowEmptyPassword) && !Auth.busy && form.interactive
+                readonly property bool ready: (Auth.input !== "" || Config.options.form.empty_password) && !Auth.busy && form.interactive
 
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -265,7 +266,7 @@ FocusScope {
                 width: 40
                 height: 40
                 radius: field.radius - 6
-                color: !ready ? Config.alpha(form.colors.accent, 0.25)
+                color: !ready ? Qt.alpha(form.colors.accent, 0.25)
                      : goMouse.pressed ? Qt.darker(form.colors.accent, 1.2)
                      : goMouse.containsMouse ? Qt.lighter(form.colors.accent, 1.1)
                      : form.colors.accent
@@ -275,8 +276,8 @@ FocusScope {
                 Text {
                     anchors.centerIn: parent
                     text: "󰁔"
-                    color: go.ready ? Config.colors.surface : form.colors.muted
-                    font.family: Config.iconFont
+                    color: go.ready ? Config.colors.background : form.colors.muted
+                    font.family: Config.options.icon_font
                     font.pixelSize: 20
                 }
 
@@ -307,7 +308,7 @@ FocusScope {
         width: parent.width
         spacing: 6
 
-        // Caps Lock warning, errors: in the theme's colours, on their own
+        // Caps Lock warning, errors: in the theme's colors, on their own
         // background when the form sits on the wallpaper
         component Message: Rectangle {
             property string icon: ""
@@ -320,7 +321,7 @@ FocusScope {
             implicitWidth: line.implicitWidth + (chip ? 28 : 0)
             implicitHeight: line.implicitHeight + (chip ? 12 : 0)
             radius: Math.min(height / 2, 16)
-            color: chip ? Config.alpha(Config.colors.surface, 0.92) : "transparent"
+            color: chip ? Qt.alpha(Config.colors.background, 0.92) : "transparent"
 
             Row {
                 id: line
@@ -332,7 +333,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: icon
                     color: tint
-                    font.family: Config.iconFont
+                    font.family: Config.options.icon_font
                     font.pixelSize: 16
                 }
 
@@ -343,7 +344,7 @@ FocusScope {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     color: tint
-                    font.family: Config.font
+                    font.family: Config.options.font
                     font.pixelSize: 14
                 }
             }
