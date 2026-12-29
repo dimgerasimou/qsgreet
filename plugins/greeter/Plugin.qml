@@ -4,4 +4,6 @@
 
 import qs.plugins
 
-Plugin {}
+Plugin {
+    api: 1
+}

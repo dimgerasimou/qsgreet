@@ -6,6 +6,7 @@ import Quickshell
 import qs.plugins
 
 Plugin {
+    api: 1
     quick: ({ lock: { icon: "lock", title: "Lock", description: "Locks the screen.",
         run: () => Quickshell.execDetached(["qsgreet", "lock"]) } })
 }
