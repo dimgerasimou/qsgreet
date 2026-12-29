@@ -53,10 +53,11 @@ end)
 hl.bind("switch:on:Lid Switch", update_panel, { locked = true })
 hl.bind("switch:off:Lid Switch", update_panel, { locked = true })
 
--- Multi-GPU laptops: render on the iGPU so the dGPU can stay asleep, and
--- list the dGPU second so monitors wired to it still work. Find the paths
--- with `ls -l /dev/dri/by-path/`.
--- hl.env("AQ_DRM_DEVICES", "/dev/dri/by-path/pci-0000:00:02.0-card:/dev/dri/by-path/pci-0000:01:00.0-card")
+-- Multi-GPU laptops: Hyprland renders on the GPU that the panel is wired to, so
+-- the other one can stay asleep. To choose it yourself, list that one first and
+-- the other second, so monitors wired to it still work. The paths are in
+-- /dev/dri/by-path; readlink turns them into the short ones Hyprland wants.
+-- hl.env("AQ_DRM_DEVICES", io.popen("cd /dev/dri/by-path && readlink -f pci-0000:00:02.0-card pci-0000:01:00.0-card | paste -sd:"):read("l"))
 
 -- Cursor and background while nothing is on screen yet (and after login):
 --   invisible: start with no cursor; qsgreet shows it once the greeter has

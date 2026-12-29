@@ -70,8 +70,8 @@ Then disable your current display manager and `systemctl enable greetd`.
 
 `/etc/qsgreet/hyprland.lua` is the compositor the greeter runs in: put your
 monitor layout there (same syntax as your own Hyprland config). On
-multi-GPU laptops, set `AQ_DRM_DEVICES` there so the greeter renders on the
-integrated GPU.
+multi-GPU laptops, `AQ_DRM_DEVICES` there chooses the GPU, if it isn't the one of
+the laptop's own panel.
 
 On laptops it also turns the built-in panel off while the lid is closed and
 another monitor is connected, so the cursor and the form stay where you can
