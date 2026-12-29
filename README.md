@@ -120,6 +120,8 @@ qsgreet preview
 qsgreet preview lock
 ```
 
+Tab completes the commands in zsh, bash and fish.
+
 The login screen runs as the `greeter` user, which usually can't read your home
 folder: keep pictures and fonts for it in system locations
 (`/usr/share/backgrounds`, `/usr/share/fonts`).

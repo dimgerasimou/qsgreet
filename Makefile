@@ -16,6 +16,10 @@ DOC     := $(DESTDIR)$(PREFIX)/share/doc/qsgreet
 HEM     := $(DESTDIR)$(PREFIX)/share/hem/plugins
 LICDIR  := $(DESTDIR)$(PREFIX)/share/licenses/qsgreet
 
+BASHCOMP := $(DESTDIR)$(PREFIX)/share/bash-completion/completions/qsgreet
+ZSHCOMP  := $(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qsgreet
+FISHCOMP := $(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qsgreet.fish
+
 SHADERS := $(patsubst %.frag,%.frag.qsb,$(wildcard src/shaders/*.frag))
 
 .PHONY: all install uninstall preview demo examples clean
@@ -49,6 +53,9 @@ install: all
 	@[ -n "$(DESTDIR)" ] || systemd-sysusers $(SYSUSERS)
 	@install -Dm644 config/tmpfiles.conf $(TMPFILE)
 	@install -Dm644 -t $(DOC) README.md config/greetd.toml config/hyprland.lua
+	@install -Dm644 completions/qsgreet.bash $(BASHCOMP)
+	@install -Dm644 completions/_qsgreet $(ZSHCOMP)
+	@install -Dm644 completions/qsgreet.fish $(FISHCOMP)
 	@install -Dm644 LICENSE $(LICDIR)/LICENSE
 	@# Don't overwrite /etc files on update.
 	@for f in greeter.toml hyprland.lua; do \
@@ -63,7 +70,8 @@ install: all
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
-	@rm -rf $(SHARE) $(DESTDIR)$(PREFIX)/bin/qsgreet $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS) $(HEM)/greeter $(HEM)/lock
+	@rm -rf $(SHARE) $(DESTDIR)$(PREFIX)/bin/qsgreet $(TMPFILE) $(DOC) $(LICDIR) $(SYSUSERS) $(HEM)/greeter $(HEM)/lock \
+		$(BASHCOMP) $(ZSHCOMP) $(FISHCOMP)
 
 # Look at the login screen, or with SCREEN=lock at the lock screen, inside your
 # own session. Esc on an empty password field closes it.

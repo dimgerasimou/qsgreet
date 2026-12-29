@@ -1,0 +1,11 @@
+#compdef qsgreet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+_arguments \
+	'1:command:((lock\:"lock the session" preview\:"look at a screen" check\:"list mistakes in the settings" options\:"list every option"))' \
+	'2: :->screen'
+
+case $state:$words[2] in
+screen:preview) compadd greeter lock ;;
+screen:options) compadd greeter lock theme ;;
+esac
